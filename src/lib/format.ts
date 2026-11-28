@@ -41,7 +41,21 @@ export function displayName(p: {
   if (p.mukhi && p.category === "mala") {
     return `${p.mukhi} Mukhi Rudraksha Mala`;
   }
-  return p.name
+  // The trailing ", Nepal" / ", Indonesia" is stripped below, but for beads
+  // without a mukhi number it can be the only thing telling two pieces apart
+  // (Gauri Shankar Nepal ₹7,499 vs Indonesia ₹4,499). Keep it as an adjective,
+  // the way the mukhi titles above do: "Gauri Shankar Nepali Rudraksha Pendant".
+  // Only when the stored name itself names the origin; combinations are left as-is.
+  let name = p.name;
+  if (
+    adj &&
+    p.category !== "combination" &&
+    new RegExp(`,\\s*${p.origin}\\b`).test(name) &&
+    !new RegExp(`\\b${adj}\\b`, "i").test(name)
+  ) {
+    name = name.replace(/\bRudraksh(?:a)?s?\b|\bRudrakash\b/i, `${adj} Rudraksha`);
+  }
+  return name
     .replace(/Amorfos®?/gi, "")
     .replace(/\b(Lab\s+)?Certified\b/gi, "")
     .replace(/\bNatural\b/gi, "")
