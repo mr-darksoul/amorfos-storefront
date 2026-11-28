@@ -52,7 +52,18 @@ Keep changes light/airy. Do not reintroduce a dark theme.
   astrologers and pandits."
 - 7-day returns on unused, sealed products.
 - Free shipping above ₹999 (`site.freeShippingThreshold`); flat **₹79** below it
-  (`SHIPPING_FLAT` in `api/create-order`).
+  (`SHIPPING_FLAT` in `lib/promo.ts`) — **except while the limited-time offer is on**.
+- **Limited-time offer (live since 2026-11-28, `lib/promo.ts`, one `enabled` switch):** free
+  shipping on every order + **11% off if the order is placed within 11 minutes** of the visitor's
+  first page. The window is real, not decorative: `/api/offer` signs the start time into an
+  httpOnly `amf_offer` cookie (`lib/offerToken.ts`, 30-day life so an expired window never
+  restarts), `api/create-order` re-verifies it (60 s grace) and prices with `discountFor` /
+  `shippingFor`. India's CCPA dark-pattern guidelines ban false urgency — never make the timer
+  reset. UI: countdown in the Header announcement bar, `OfferPriceNote` under the PDP price, cart
+  drawer and checkout totals (`context/OfferContext.tsx`). `orders.discount` (migration 013);
+  `amount = subtotal − discount + shipping`; invoice, confirmation email, admin orders and
+  Shiprocket (`sub_total` after discount + `total_discount`) all show it. **Switching it off:**
+  `enabled: false` + deploy, AND put Merchant Center's India shipping policy back to ₹79 under ₹999.
 
 ## Stack
 

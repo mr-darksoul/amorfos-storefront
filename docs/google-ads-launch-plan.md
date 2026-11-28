@@ -159,6 +159,12 @@ negatives added** (campaign level, broad): `design, why, wearing, kya, karna, na
 exclude the ₹9,999 9 Mukhi mala from Shopping (6 of 47 visits on day one, none engaged).
 **Advertiser verification deadline: 26 Dec 2026** (Google Ads banner) — Manav only.
 
+**28 Nov night — limited-time offer live** (site commit 101ed7d): free shipping on every order +
+11% off if ordered within 11 minutes of first visit (`lib/promo.ts`). Merchant Center shipping
+policy for India switched from "₹79 under ₹999" to **Free** so Shopping ads/listings match. When
+the offer ends, switch both back. Judge the offer on add-to-cart → checkout → paid rates over the
+next ~150 Shopping clicks against the 28 Nov afternoon baseline (51 visits, 1 add-to-cart, 0 paid).
+
 ### Negative keywords (campaign level)
 `free, meaning, benefits, wikipedia, pdf, video, youtube, image, images, photo, wallpaper,
 drawing, how to wear, how to identify, identify, test, real or fake, fake, side effects, rules,

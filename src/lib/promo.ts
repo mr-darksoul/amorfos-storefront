@@ -16,6 +16,10 @@ import { site } from "./site";
  *
  * To switch the whole offer off: set `enabled: false` and deploy. Prices,
  * shipping text, schema, checkout and the server all read from here.
+ * ALSO set Merchant Center (5913999099) → Shipping and returns → the India
+ * policy back to "Flat rate ₹79" for orders under ₹999 (it was switched to
+ * Free on 2026-11-28 to match this offer), or Shopping ads will promise free
+ * shipping the site no longer gives.
  */
 export const PROMO = {
   enabled: true,
