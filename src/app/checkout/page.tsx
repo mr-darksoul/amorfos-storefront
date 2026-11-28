@@ -10,14 +10,17 @@ import { inr, displayName } from "@/lib/format";
 import { site, waLink } from "@/lib/site";
 import { validateCustomer, digitsOnly } from "@/lib/validateCustomer";
 import { ArrowIcon } from "@/components/icons";
+import { formatCountdown, useOffer } from "@/context/OfferContext";
+import { promoFreeShipping } from "@/lib/promo";
 
 export default function CheckoutPage() {
   const { items, subtotal } = useCart();
   const router = useRouter();
   const { checkout, loading, error } = useCheckout();
 
-  const shipping = subtotal >= site.freeShippingThreshold ? 0 : 79;
-  const total = subtotal + shipping;
+  // Shown totals follow the live offer window; the server re-prices on Pay.
+  const offer = useOffer();
+  const { discount, shipping, total } = offer.totals(subtotal);
 
   const [form, setForm] = useState({
     name: "",
@@ -248,11 +251,24 @@ export default function CheckoutPage() {
               <span>Subtotal</span>
               <span className="tabular-nums">{inr(subtotal)}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-gold-soft">
+                <span>
+                  {offer.discountPct}% offer
+                  <span className="ml-1 text-xs tabular-nums">
+                    (ends in {formatCountdown(offer.secondsLeft)})
+                  </span>
+                </span>
+                <span className="tabular-nums">−{inr(discount)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-ink-dim">
               <span>
                 Shipping
                 <span className="ml-1 text-xs text-ink-faint">
-                  (free above {inr(site.freeShippingThreshold)})
+                  {promoFreeShipping
+                    ? "(free on every order for now)"
+                    : `(free above ${inr(site.freeShippingThreshold)})`}
                 </span>
               </span>
               <span className="tabular-nums">{shipping === 0 ? "Free" : inr(shipping)}</span>

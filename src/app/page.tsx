@@ -14,6 +14,7 @@ import { getAllRatingSummaries } from "@/lib/reviews";
 import { site } from "@/lib/site";
 import { ShieldIcon, TruckIcon, ReturnIcon, LeafIcon, ArrowIcon } from "@/components/icons";
 import type { Category } from "@/lib/types";
+import { promoFreeShipping } from "@/lib/promo";
 
 export const revalidate = 60;
 
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 
 const trust = [
   { Icon: ShieldIcon, title: "Lab Certified", text: "Every bead, individually certified." },
-  { Icon: TruckIcon, title: "Free shipping", text: "On all orders above ₹999." },
+  { Icon: TruckIcon, title: "Free shipping", text: promoFreeShipping ? "On every order, for a limited time." : "On all orders above ₹999." },
   { Icon: ReturnIcon, title: "7-day returns", text: "On unused, sealed products." },
   { Icon: LeafIcon, title: "5,000+ beads delivered", text: "To homes across India since 2018." },
 ];

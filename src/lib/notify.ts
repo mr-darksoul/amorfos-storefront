@@ -149,6 +149,10 @@ export async function sendOrderConfirmationEmail(order: SupabaseOrder, reviewUrl
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #d4c9b0;border-bottom:1px solid #d4c9b0;margin:16px 0;">
       ${orderItemsHtml(order)}
+      ${order.discount ? `<tr>
+        <td style="padding:8px 0 0;color:#8a7355;font-size:12px;">Offer discount</td>
+        <td style="padding:8px 0 0;color:#8a7355;font-size:12px;text-align:right;">−${inrFormat(order.discount)}</td>
+      </tr>` : ""}
       <tr>
         <td style="padding:8px 0 4px;color:#8a7355;font-size:12px;">Shipping</td>
         <td style="padding:8px 0 4px;color:#8a7355;font-size:12px;text-align:right;">${order.shipping === 0 ? "Free" : inrFormat(order.shipping)}</td>

@@ -144,6 +144,7 @@ export function downloadInvoice(order: Order): void {
   };
 
   totalRow("Subtotal", rs(order.subtotal));
+  if (order.discount) totalRow("Offer discount", `- ${rs(order.discount)}`);
   totalRow("Shipping", order.shipping === 0 ? "Free" : rs(order.shipping));
   y += 4;
   totalRow("Total", rs(order.amount), true);

@@ -10,6 +10,8 @@ export interface SupabaseOrder {
   razorpay_order_id: string;
   amount: number;
   subtotal: number;
+  /** Limited-time offer discount (₹); amount = subtotal − discount + shipping. */
+  discount?: number;
   shipping: number;
   customer: {
     name?: string;
@@ -129,6 +131,7 @@ export async function createShiprocketOrder(
   order: SupabaseOrder,
 ): Promise<{ shiprocket_order_id: string; shipment_id: string }> {
   const { customer, items, subtotal, razorpay_order_id, paid_at } = order;
+  const discount = order.discount ?? 0;
   const weight = totalWeightKg(items);
   const orderDate = (paid_at ? new Date(paid_at) : new Date())
     .toISOString()
@@ -163,7 +166,9 @@ export async function createShiprocketOrder(
       hsn: 711319,
     })),
     payment_method: "Prepaid",
-    sub_total: subtotal,
+    // Shiprocket's sub_total is after discounts; total_discount itemises it.
+    sub_total: subtotal - discount,
+    total_discount: discount,
     length: 10,
     breadth: 10,
     height: 5,

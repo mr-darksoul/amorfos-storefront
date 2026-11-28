@@ -6,14 +6,18 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { inr, displayName } from "@/lib/format";
 import { site } from "@/lib/site";
+import { formatCountdown, useOffer } from "@/context/OfferContext";
+import { promoFreeShipping, SHIPPING_FLAT } from "@/lib/promo";
 import { CloseIcon, MinusIcon, PlusIcon, ArrowIcon } from "./icons";
 
 export default function CartDrawer() {
   const { items, isOpen, close, subtotal, setQty, remove, count } = useCart();
   const router = useRouter();
 
+  const offer = useOffer();
+  const { discount, shipping, total } = offer.totals(subtotal);
   const remaining = site.freeShippingThreshold - subtotal;
-  const freeShip = remaining <= 0;
+  const freeShip = shipping === 0;
   const progress = Math.min(100, (subtotal / site.freeShippingThreshold) * 100);
 
   return (
@@ -43,8 +47,21 @@ export default function CartDrawer() {
           </button>
         </div>
 
+        {/* Limited-time offer (lib/promo.ts) replaces the free-shipping meter while it runs */}
+        {items.length > 0 && promoFreeShipping && (
+          <div className="border-b border-line px-6 py-4 text-xs text-ink-dim">
+            <span className="text-gold-soft">Free shipping on every order ✦</span>
+            {offer.open && (
+              <>
+                {" "}· Extra {offer.discountPct}% off if you order in{" "}
+                <span className="tabular-nums text-ink">{formatCountdown(offer.secondsLeft)}</span>
+              </>
+            )}
+          </div>
+        )}
+
         {/* Free shipping meter */}
-        {items.length > 0 && (
+        {items.length > 0 && !promoFreeShipping && (
           <div className="border-b border-line px-6 py-4">
             <p className="mb-2 text-xs text-ink-dim">
               {freeShip ? (
@@ -146,12 +163,27 @@ export default function CartDrawer() {
         {/* Footer / checkout */}
         {items.length > 0 && (
           <div className="border-t border-line px-6 py-5">
+            {discount > 0 && (
+              <>
+                <div className="flex items-center justify-between text-sm text-ink-dim">
+                  <span>Subtotal</span>
+                  <span className="tabular-nums">{inr(subtotal)}</span>
+                </div>
+                <div className="mb-1 flex items-center justify-between text-sm text-gold-soft">
+                  <span>{offer.discountPct}% offer</span>
+                  <span className="tabular-nums">−{inr(discount)}</span>
+                </div>
+              </>
+            )}
             <div className="mb-1 flex items-center justify-between">
-              <span className="text-sm text-ink-dim">Subtotal</span>
-              <span className="font-serif text-2xl">{inr(subtotal)}</span>
+              <span className="text-sm text-ink-dim">{discount > 0 ? "Total" : "Subtotal"}</span>
+              <span className="font-serif text-2xl">{inr(total - shipping)}</span>
             </div>
             <p className="mb-4 text-xs text-ink-faint">
-              {freeShip ? "Shipping is free." : "Shipping ₹79 — free above ₹999."} Taxes included.
+              {freeShip
+                ? "Shipping is free."
+                : `Shipping ₹${SHIPPING_FLAT} — free above ₹${site.freeShippingThreshold}.`}{" "}
+              Taxes included.
             </p>
 
             <button

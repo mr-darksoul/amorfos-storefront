@@ -8,6 +8,8 @@ import { inr, displayName } from "@/lib/format";
 import { site, waLink } from "@/lib/site";
 import ProductGallery from "@/components/ProductGallery";
 import ProductPurchase from "@/components/ProductPurchase";
+import OfferPriceNote from "@/components/OfferPriceNote";
+import { promoFreeShipping, shippingFor, SHIPPING_FLAT } from "@/lib/promo";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import { ShieldIcon, TruckIcon, ReturnIcon, CheckIcon } from "@/components/icons";
@@ -113,7 +115,7 @@ function productFaqs(p: Product, mukhiLabel?: string): { q: string; a: string }[
   faqs.push(
     {
       q: "How long does delivery take?",
-      a: `Orders ship within 1–2 days and arrive in 3–7 days across India. Shipping is free above ₹${site.freeShippingThreshold}, otherwise a flat ₹79. Payment is prepaid by UPI, card or netbanking.`,
+      a: `Orders ship within 1–2 days and arrive in 3–7 days across India. ${promoFreeShipping ? "Shipping is free on every order during our current offer." : `Shipping is free above ₹${site.freeShippingThreshold}, otherwise a flat ₹${SHIPPING_FLAT}.`} Payment is prepaid by UPI, card or netbanking.`,
     },
     {
       q: "Can I return it?",
@@ -266,7 +268,7 @@ export default async function ProductPage({
         "@type": "OfferShippingDetails",
         shippingRate: {
           "@type": "MonetaryAmount",
-          value: product.price >= site.freeShippingThreshold ? 0 : 79,
+          value: shippingFor(product.price),
           currency: "INR",
         },
         shippingDestination: {
@@ -392,13 +394,14 @@ export default async function ProductPage({
             <p className="mt-1 text-xs text-ink-faint">
               Inclusive of all taxes · Ships within 1–2 days, arrives in 3–7
             </p>
+            <OfferPriceNote price={product.price} />
 
             <ProductPurchase product={product} />
 
             {/* Mini assurances */}
             <div className="mt-8 grid grid-cols-3 gap-3 border-y border-line py-5 text-center">
               <Assurance Icon={ShieldIcon} label="Lab Certified" />
-              <Assurance Icon={TruckIcon} label="Free over ₹999" />
+              <Assurance Icon={TruckIcon} label={promoFreeShipping ? "Free shipping" : `Free over ₹${site.freeShippingThreshold}`} />
               <Assurance Icon={ReturnIcon} label="7-day returns" />
             </div>
             <p className="mt-3 text-center text-[0.7rem] uppercase tracking-[0.18em] text-ink-faint">

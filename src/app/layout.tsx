@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { OfferProvider } from "@/context/OfferContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
@@ -150,14 +151,16 @@ export default function RootLayout({
         />
         <Analytics />
         <SiteTracker />
-        <CartProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <CartDrawer />
-          <WhatsAppButton />
-          <LeadCapture />
-        </CartProvider>
+        <OfferProvider>
+          <CartProvider>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+            <CartDrawer />
+            <WhatsAppButton />
+            <LeadCapture />
+          </CartProvider>
+        </OfferProvider>
       </body>
     </html>
   );

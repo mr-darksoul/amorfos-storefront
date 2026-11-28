@@ -27,6 +27,7 @@ export interface Order {
   razorpay_payment_id: string | null;
   amount: number;
   subtotal: number;
+  discount?: number;
   shipping: number;
   status: "pending" | "paid" | "failed";
   customer: Customer;
@@ -250,7 +251,13 @@ export default function AdminOrdersClient({ orders }: { orders: Order[] }) {
                               </li>
                             ))}
                           </ul>
-                          <div className="mt-2 border-t border-line pt-2 flex justify-between text-xs text-ink-dim">
+                          {!!o.discount && (
+                            <div className="mt-2 border-t border-line pt-2 flex justify-between text-xs text-ink-dim">
+                              <span>Offer discount</span>
+                              <span className="tabular-nums">−{inr(o.discount)}</span>
+                            </div>
+                          )}
+                          <div className={`${o.discount ? "" : "mt-2 border-t border-line pt-2 "}flex justify-between text-xs text-ink-dim`}>
                             <span>Shipping</span>
                             <span>{o.shipping === 0 ? "Free" : inr(o.shipping)}</span>
                           </div>

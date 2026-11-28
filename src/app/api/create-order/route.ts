@@ -6,6 +6,8 @@ import { site } from "@/lib/site";
 import { validateCustomer, digitsOnly } from "@/lib/validateCustomer";
 import { clientContextFromRequest } from "@/lib/paidOrder";
 import { rateLimitGlobal, clientIp } from "@/lib/ratelimit";
+import { discountFor, shippingFor } from "@/lib/promo";
+import { offerCookieFrom, offerWindowOpen, readOfferStart } from "@/lib/offerToken";
 
 export const runtime = "nodejs";
 
@@ -24,7 +26,6 @@ export interface CustomerInfo {
   pincode?: string;
 }
 
-const SHIPPING_FLAT = 79;
 const MAX_LINES = 50;
 
 export async function POST(req: Request) {
@@ -126,8 +127,12 @@ export async function POST(req: Request) {
     });
   }
 
-  const shipping = subtotal >= site.freeShippingThreshold ? 0 : SHIPPING_FLAT;
-  const amount = subtotal + shipping;
+  // Limited-time offer (lib/promo.ts): free shipping while it runs, plus the
+  // discount only if this visitor's signed 11-minute window is still open.
+  const offerOpen = offerWindowOpen(readOfferStart(offerCookieFrom(req)));
+  const discount = discountFor(subtotal, offerOpen);
+  const shipping = shippingFor(subtotal);
+  const amount = subtotal - discount + shipping;
 
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
@@ -139,6 +144,7 @@ export async function POST(req: Request) {
         brand: site.name,
         customer: customer.name,
         items: orderItems.map((i) => `${i.qty}× ${i.name}`).join(", ").slice(0, 480),
+        ...(discount > 0 ? { offer: `${discount} off (limited-time offer)` } : {}),
       },
     });
 
@@ -151,6 +157,7 @@ export async function POST(req: Request) {
         razorpay_order_id: order.id,
         amount,
         subtotal,
+        discount,
         shipping,
         status: "pending",
         customer,
@@ -171,6 +178,7 @@ export async function POST(req: Request) {
       amount: order.amount,
       currency: order.currency,
       subtotal,
+      discount,
       shipping,
       keyId,
       customer,

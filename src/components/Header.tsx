@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { formatCountdown, useOffer } from "@/context/OfferContext";
+import { shippingHeadline } from "@/lib/promo";
 import Logo from "./Logo";
 import { BagIcon, CloseIcon, MenuIcon } from "./icons";
 import { useCart } from "@/context/CartContext";
@@ -17,6 +19,7 @@ const nav = [
 
 export default function Header() {
   const { count, open } = useCart();
+  const offer = useOffer();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -34,7 +37,14 @@ export default function Header() {
     <>
       {/* Announcement bar */}
       <div className="bg-paper-raised text-center text-[0.68rem] tracking-[0.25em] uppercase text-gold-soft/90 py-2 px-4 border-b border-line">
-        Lab Certified · 5,000+ beads delivered · Free shipping above ₹999
+        {offer.open ? (
+          <>
+            {shippingHeadline} · <span className="text-gold">Extra {offer.discountPct}% off</span> if you order in{" "}
+            <span className="tabular-nums text-ink">{formatCountdown(offer.secondsLeft)}</span>
+          </>
+        ) : (
+          <>Lab Certified · 5,000+ beads delivered · {shippingHeadline}</>
+        )}
       </div>
 
       <header
