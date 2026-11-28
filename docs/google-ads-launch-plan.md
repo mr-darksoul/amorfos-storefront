@@ -149,6 +149,16 @@ not buy 5/6 Mukhi traffic (1 visit); Search money still went to 1/12/14 Mukhi, m
   If a paused group is re-enabled later, point it at its `/collections/<n>-mukhi-rudraksha` hub when
   that hub has more than one live product.
 
+**28 Nov evening — first afternoon after the top-up** (ads back ~13:20 IST): by 18:06, ₹316 spent
+(Shopping ₹276, Search ₹39) → 51 ad visits (47 Shopping), all mobile, median 9–10 s, 1 add-to-cart
+(6 Mukhi, qty 5, Pune, left at checkout without entering contact details), 0 orders. Page speed
+checked and is not the cause (TTFB 0.1–0.6 s, hero image preloaded at ~14 KB AVIF, 190 KB JS).
+Shopping search terms included design/inspiration and question searches, so **7 Shopping
+negatives added** (campaign level, broad): `design, why, wearing, kya, karna, nahin, dhanush`
+("meaning" and "benefits" were already there; Shopping now has 62). Still to decide: whether to
+exclude the ₹9,999 9 Mukhi mala from Shopping (6 of 47 visits on day one, none engaged).
+**Advertiser verification deadline: 26 Dec 2026** (Google Ads banner) — Manav only.
+
 ### Negative keywords (campaign level)
 `free, meaning, benefits, wikipedia, pdf, video, youtube, image, images, photo, wallpaper,
 drawing, how to wear, how to identify, identify, test, real or fake, fake, side effects, rules,
