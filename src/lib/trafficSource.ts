@@ -20,6 +20,15 @@ type Utm = Partial<Record<
 
 const PAID_MEDIA = /^(cpc|ppc|paid|paidsearch|paid_search|paid[-_]?social|cpm|display|ads?)$/;
 
+/**
+ * AI assistants (ChatGPT, Gemini, Perplexity, …). They reach us two ways:
+ * a referrer host, or — ChatGPT especially — a `utm_source=chatgpt.com` tag
+ * with no medium, which used to fall into "Other Campaigns".
+ */
+const AI_HOST =
+  /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|deepseek\.com|grok\.com|meta\.ai|copilot\.com)$|gemini\.google|bard\.google|copilot\.microsoft|com\.openai\.chatgpt|ai\.perplexity/;
+const AI_SOURCE = /chatgpt|openai|perplexity|gemini|bard|copilot|claude|deepseek|grok|meta\.ai/;
+
 function hostOf(referrer?: string): string | undefined {
   if (!referrer) return undefined;
   // Android apps send android-app://com.instagram.android/ etc.
@@ -34,6 +43,8 @@ function hostOf(referrer?: string): string | undefined {
 
 function channelFromHost(host: string): { channel: string; source: string; medium: string } {
   const is = (re: RegExp) => re.test(host);
+  // Before Google: gemini.google.com would otherwise count as Google Organic.
+  if (is(AI_HOST)) return { channel: "AI Assistants", source: host, medium: "referral" };
   if (is(/(^|\.)google\.[a-z.]+$|googlequicksearchbox/)) return { channel: "Google Organic", source: "google", medium: "organic" };
   if (is(/bing\.com|duckduckgo|yahoo\.|yandex|ecosia|baidu/)) return { channel: "Organic Search", source: host, medium: "organic" };
   if (is(/instagram/)) return { channel: "Instagram", source: "instagram", medium: "social" };
@@ -42,7 +53,6 @@ function channelFromHost(host: string): { channel: string; source: string; mediu
   if (is(/youtube|youtu\.be/)) return { channel: "YouTube", source: "youtube", medium: "social" };
   if (is(/^t\.co$|twitter|(^|\.)x\.com$/)) return { channel: "X / Twitter", source: "x", medium: "social" };
   if (is(/pinterest|linkedin|reddit|quora|threads/)) return { channel: "Other Social", source: host, medium: "social" };
-  if (is(/chatgpt|openai|perplexity|gemini\.google|copilot|claude\.ai|bard\.google/)) return { channel: "AI Assistants", source: host, medium: "referral" };
   if (is(/mail\.|outlook|com\.google\.android\.gm/)) return { channel: "Email", source: host, medium: "email" };
   if (is(/amazon\.|flipkart/)) return { channel: "Marketplaces", source: host, medium: "referral" };
   return { channel: "Referral", source: host, medium: "referral" };
@@ -68,6 +78,7 @@ export function classifyTraffic(utm: Utm, referrer: string | undefined, userAgen
     const paid = !!medium && PAID_MEDIA.test(medium);
     if (/google|youtube/.test(source) && paid) channel = "Google Ads";
     else if (/^(fb|facebook|ig|instagram|meta)/.test(source) && paid) channel = "Meta Ads";
+    else if (AI_SOURCE.test(source) && !paid) channel = "AI Assistants";
     else if (medium === "email" || medium === "newsletter" || source === "newsletter") channel = "Email";
     else if (/^(ig|instagram)/.test(source)) channel = "Instagram";
     else if (/^(fb|facebook)/.test(source)) channel = "Facebook";
