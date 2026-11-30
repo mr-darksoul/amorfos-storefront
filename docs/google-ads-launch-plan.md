@@ -258,3 +258,26 @@ which searches buy, not profit.
 4. **After week 1:** 8 and 10 Mukhi (Indonesian, ₹999 / ₹1,499) if budget allows. **Phase 2 (week 3+):** 11 / 12 / 13 / 14 Mukhi ad groups, Study Success for exam season,
    "rudraksha mala" once mala photos are in.
 5. ~~Turn on enhanced conversions~~ — done 22 Nov 2026.
+
+### 30 Nov 2026 — review of the first 2½ days of the offer, and restructure
+
+**Data (28 Nov ~13:20 → 30 Nov 22:30 IST):** ₹1,750 spend → 227 ad visits (Shopping 190, Search 37),
+3 add-to-carts (all Shopping: 6 Mukhi ×5 Pune; 5 Mukhi ₹499 Kolkata, 10 min on checkout, never
+pressed Pay; 9 Mukhi mala ₹7,499 Ludhiana), **0 ad-driven orders**. First offer order (₹311, ₹349 loose
+5 Mukhi bead − ₹38) came from **Google organic**. GA4 (28 days): paid sessions ~15 s engaged vs organic
+1m07s, Instagram 3m02s, AI assistants 1m42s. Search since launch ≈150 clicks at ~₹15, 0 add-to-carts;
+Shopping shows the same 1 Mukhi at ₹4.65. Ads purchase conversion is wired (label live on
+/thank-you), status "Awaiting conversions" only because no ad-attributed sale yet. Merchant Center:
+37/37 approved; budget-limited on peak days. Search Console: 9 clicks / 376 impr. in 28 days; 107 old
+404s now 308 → "Validate fix" pending (Manav).
+
+**Changes (Manav OK, 30 Nov):**
+- **Search campaign paused** (`AMF | Search | India`).
+- **Shopping budget ₹400 → ₹600/day.**
+- **Shopping product groups subdivided by item ID; 8 items ≥ ₹9,999 excluded:** 10-mukhi-nepal,
+  11-mukhi-nepal, 12-mukhi-nepal, 13-mukhi-nepal, 14-mukhi-indonesia, 14-mukhi-nepal, 2-mukhi-nepal-2,
+  netritva-leadership… (₹206 / 43 clicks last week, no engagement). "Everything else" stays at ₹10 and
+  picks up new feed items automatically (10 Mukhi mala ₹9,999 is not in the feed). The ₹7,499 9 Mukhi
+  mala stays (first add-to-cart 30 Nov).
+- Next review ~4 Dec: Shopping add-to-cart → checkout → paid; consider Search again only with a
+  converting site and a narrow keyword set.
