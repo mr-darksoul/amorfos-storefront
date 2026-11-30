@@ -189,10 +189,29 @@ export async function runPostPaymentWork(
       console.error("[post-payment] review token generation failed:", e);
     }
 
-    await Promise.allSettled([
+    // A failed send must leave a trace: allSettled never throws, so without
+    // these checks a bounced confirmation email vanished without a log line.
+    const [emailResult, waResult] = await Promise.allSettled([
       sendOrderConfirmationEmail(order, reviewUrl),
       sendOrderConfirmationWhatsApp(order),
     ]);
+    if (emailResult.status === "fulfilled") {
+      console.info(`[post-payment] confirmation email sent for ${order.id}`);
+    } else {
+      const reason = emailResult.reason;
+      console.error(`[post-payment] confirmation email FAILED for ${order.id}:`, reason);
+      // Logs only last a short while, so also alert care@ (best effort: if SMTP
+      // itself is down this fails too, and the error log above is all we get).
+      await sendOpsAlertEmail("Order confirmation email failed", [
+        `Order <strong>${escapeHtml(razorpayOrderId)}</strong> is paid, but the confirmation email to ${escapeHtml(order.customer?.email ?? "—")} did not send.`,
+        `Customer: ${escapeHtml(order.customer?.name ?? "—")} · ${escapeHtml(order.customer?.phone ?? "—")}`,
+        `Let them know their order is confirmed (WhatsApp or a reply from care@).`,
+        `Error: ${escapeHtml(reason instanceof Error ? reason.message : String(reason))}`,
+      ]).catch((e) => console.error("[post-payment] ops alert email also failed:", e));
+    }
+    if (waResult.status === "rejected") {
+      console.error(`[post-payment] confirmation WhatsApp FAILED for ${order.id}:`, waResult.reason);
+    }
 
     if (!isShiprocketConfigured()) return;
 

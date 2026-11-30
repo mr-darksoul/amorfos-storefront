@@ -105,11 +105,12 @@ export async function POST(req: Request) {
         sendShippingUpdateEmail(order, currentStatus, awb),
         sendShippingUpdateWhatsApp(order, currentStatus, awb),
       ]);
-      for (const r of results) {
+      results.forEach((r, i) => {
         if (r.status === "rejected") {
-          console.error("[delivery-status] notification error:", r.reason);
+          const channel = i === 0 ? "email" : "WhatsApp";
+          console.error(`[delivery-status] ${channel} update FAILED for ${order.id} (${fulfillmentStatus}):`, r.reason);
         }
-      }
+      });
     });
   }
 

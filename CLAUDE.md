@@ -97,7 +97,10 @@ Keep changes light/airy. Do not reintroduce a dark theme.
   sets `fulfillment_status = 'synced'`. Admin "Ready to Ship" (`api/admin/orders/[id]/ship`)
   requires `shiprocket_shipment_id` to exist first.
 - **Notifications:** `lib/notify.ts` — order-confirmation email (GoDaddy SMTP/nodemailer)
-  + WhatsApp Cloud API. Confirmation email includes a "Leave a Review" button when a
+  + WhatsApp Cloud API (**code only — not connected**, see Status). Each send's outcome is
+  logged: `[post-payment] confirmation email sent/FAILED for <order id>`; a failed
+  confirmation email also sends an ops alert to care@. Vercel keeps runtime logs only
+  briefly, so the care@ alert is the durable record. Confirmation email includes a "Leave a Review" button when a
   review token was generated. Shipping-status updates via webhook at
   `/api/webhooks/delivery-status` (not `/shiprocket` — Shiprocket blocks URLs containing
   "shiprocket"/"sr"/"kr"). It maps RTO/return → `returned`, cancel → `cancelled`,
@@ -349,7 +352,14 @@ All env vars are set in Vercel production:
   tables were applied directly via the Supabase MCP (no numbered file).
 - **Razorpay live keys** — smoke-tested + multiple real payments processed.
 - **Shiprocket** (`care@amorfos.in`, company 599101) — end-to-end fulfillment confirmed.
-- **SMTP** (GoDaddy) + **WhatsApp Cloud API** — configured for notifications.
+- **SMTP** (GoDaddy) — configured; order/shipping/cart emails go out.
+- **WhatsApp Cloud API — NOT set up** (checked 2026-11-30). `WHATSAPP_TOKEN` and
+  `WHATSAPP_PHONE_NUMBER_ID` are empty locally and absent in Vercel, and the template
+  names were only copied from `.env.example` (never confirmed to exist in Meta). So no
+  customer has ever received an automated WhatsApp (order, shipping or cart reminder);
+  `sendWhatsApp` skips silently. Manav plans to set it up later: WhatsApp Business account
+  + number (check Meta "coexistence" if reusing +91 83684 69332), approved templates,
+  permanent token → add both vars in Vercel production and redeploy.
 - `ADMIN_PASSWORD`, `ANTHROPIC_API_KEY`, `CRON_SECRET` all set.
 - **Vercel Blob** (product image uploads) — store `amorfos-images` (public, BOM1)
   connected to the project 2026-06-28; `BLOB_READ_WRITE_TOKEN` injected for
@@ -384,7 +394,8 @@ All env vars are set in Vercel production:
 - Analytics ARE implemented: `components/Analytics.tsx` (browser pixels) +
   `lib/metaCapi.ts` (server-side Meta CAPI, deduped via `event_id` on /thank-you).
 - Abandoned-cart recovery IS implemented: `api/cron/abandoned-cart` (daily 09:00
-  UTC cron, WhatsApp + email nudge, once per cart via `recovery_sent_at`).
+  UTC cron, WhatsApp + email nudge, once per cart via `recovery_sent_at`). Only the
+  email actually sends until WhatsApp is set up.
 - Failed Shiprocket sync now sets `fulfillment_status = 'failed'`, emails an ops
   alert to care@, and `/admin/orders` has a **Retry sync** button
   (`api/admin/orders/[id]/retry-sync`). The Shiprocket JWT cache invalidates on

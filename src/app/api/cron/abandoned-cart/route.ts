@@ -63,15 +63,18 @@ export async function GET(req: Request) {
 
     if (!claimed || claimed.length === 0) continue;
 
-    try {
-      await Promise.allSettled([
-        sendAbandonedCartWhatsApp(cart),
-        sendAbandonedCartEmail(cart),
-      ]);
-      sent += 1;
-    } catch (err) {
-      console.error(`[abandoned-cart] send failed for ${cart.id}:`, err);
+    // allSettled never throws, so check each result instead of try/catch.
+    const [waResult, emailResult] = await Promise.allSettled([
+      sendAbandonedCartWhatsApp(cart),
+      sendAbandonedCartEmail(cart),
+    ]);
+    if (waResult.status === "rejected") {
+      console.error(`[abandoned-cart] WhatsApp FAILED for ${cart.id}:`, waResult.reason);
     }
+    if (emailResult.status === "rejected") {
+      console.error(`[abandoned-cart] email FAILED for ${cart.id}:`, emailResult.reason);
+    }
+    sent += 1;
   }
 
   return NextResponse.json({ ok: true, scanned: carts.length, recovered: sent });
