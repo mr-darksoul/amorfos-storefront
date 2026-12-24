@@ -1,4 +1,5 @@
 import { inr } from "./format";
+import { shippingClause } from "./promo";
 import { site } from "./site";
 import type { Product } from "./types";
 
@@ -42,7 +43,7 @@ export function buildHomeFaqs(products: Product[]): { q: string; a: string }[] {
       : []),
     {
       q: "Does Amorfos deliver across India, and can I return a bead?",
-      a: `Yes. Orders ship within 1–2 days and arrive in 3–7 days anywhere in India, free above ₹${site.freeShippingThreshold}. Unused products in their original sealed packaging can be returned within 7 days.`,
+      a: `Yes. Orders ship within 1–2 days and arrive in 3–7 days anywhere in India; ${shippingClause}. Unused products in their original sealed packaging can be returned within 7 days.`,
     },
   ];
 }

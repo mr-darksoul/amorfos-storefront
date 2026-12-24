@@ -13,3 +13,6 @@ next-env.d.ts
 .claude/worktrees/
 ui-kit/
 .env*
+
+# Row backups written by scripts/apply-aeo-content.ts
+scripts/journal/backup-*.json

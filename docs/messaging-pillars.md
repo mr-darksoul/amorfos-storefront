@@ -32,7 +32,7 @@ Proof over promise.
 - **Say it like:** *"Authenticity is not a claim — it's documented."* ·
   *"Certified. Sealed. Sent with care."*
 - **Proof points:** Lab Certified before shipping · certificate accompanies the
-  piece · each bead in a combination certified individually · sealed for authenticity.
+  piece · each bead in a combination tested individually, one certificate for the finished piece · sealed for authenticity.
 - **Guardrail:** "Lab Certified" only — **never name a lab** (`brand.md` §8).
 
 ## Pillar 2 — Hand-selected at source
@@ -83,7 +83,7 @@ properly, backed by fair, plain policies.
 
 | Pillar | Hard facts you may cite |
 |---|---|
-| 1 Certified | Lab Certified (no lab named); certificate ships with bead; combos certified per-bead |
+| 1 Certified | Lab Certified (no lab named); certificate ships with bead; combos: every bead tested, one certificate per piece |
 | 2 Hand-selected | Nepal & Indonesia origin; hand-finished silver; red thread |
 | 3 Tradition | Mukhi/deity/planet associations; astrologer/pandit recommendation framing |
 | 4 A house | WhatsApp +91 83684 69332, same-day-ish reply; sealed delivery; premium presentation |

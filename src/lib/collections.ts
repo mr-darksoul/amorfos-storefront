@@ -1,5 +1,6 @@
 import type { Category } from "./types";
 import { mukhiCollections } from "./mukhiCollections";
+import { shippingHeadline } from "./promo";
 
 /**
  * Category landing pages — the crawlable, indexable destinations that target
@@ -35,7 +36,7 @@ export const collections: Collection[] = [
     title: "Rudraksha Pendants — Lab Certified, Set in Silver",
     h1: "Rudraksha Pendants",
     metaDescription:
-      "Shop Lab Certified Rudraksha pendants — single beads from 1 to 14 Mukhi, Nepal and Indonesia origin, set in hand-finished silver on red thread. Free shipping above ₹999.",
+      `Shop Lab Certified Rudraksha pendants — single beads from 1 to 14 Mukhi, Nepal and Indonesia origin, set in hand-finished silver on red thread. ${shippingHeadline}.`,
     eyebrow: "The collection",
     image: "/products/pendant-7-mukhi-1.jpg",
     intro: [
@@ -63,7 +64,7 @@ export const collections: Collection[] = [
     title: "Rudraksha Malas — 108 + 1 Beads, Lab Certified",
     h1: "Rudraksha Malas",
     metaDescription:
-      "Lab Certified Rudraksha malas — 108 + 1 beads, hand-knotted on red thread for japa and daily wear. 5, 7, 9 and 10 Mukhi, Nepal origin. Free shipping above ₹999.",
+      `Lab Certified Rudraksha malas — 108 + 1 beads, hand-knotted on red thread for japa and daily wear. 5, 7, 9 and 10 Mukhi, Nepal origin. ${shippingHeadline}.`,
     eyebrow: "The collection",
     image: "/products/mala-5-mukhi-1.jpg",
     intro: [
@@ -91,12 +92,12 @@ export const collections: Collection[] = [
     title: "Rudraksha Combinations — Remedial Sets, Certified",
     h1: "Rudraksha Combinations",
     metaDescription:
-      "Lab Certified Rudraksha combination pendants — multiple Mukhi linked in silver for specific traditional remedies, including the Kaal Sarp Dosh set. Free shipping above ₹999.",
+      `Lab Certified Rudraksha combination pendants — multiple Mukhi linked in silver for specific traditional remedies, including the Kaal Sarp Dosh set. ${shippingHeadline}.`,
     eyebrow: "The collection",
     image: "/products/combo-kaalsarp-1.jpg",
     intro: [
-      "A Rudraksha combination brings together more than one Mukhi in a single piece — each bead individually Lab Certified, linked in silver — for a specific traditional purpose. Familiar sets include the Kaal Sarp Dosh combination of 8, 9 and 10 Mukhi, and the Study Success combination.",
-      "Combinations are usually worn on the recommendation of an astrologer or pandit, who advises the set suited to you. Every bead in the piece is certified for authenticity and origin.",
+      "A Rudraksha combination brings together more than one Mukhi in a single piece — each bead tested individually, linked in silver — for a specific traditional purpose. Familiar sets include the Kaal Sarp Dosh combination of 8, 9 and 10 Mukhi, and the Study Success combination.",
+      "Combinations are usually worn on the recommendation of an astrologer or pandit, who advises the set suited to you. Every bead is tested before it is set, and the finished piece comes with one Lab Certificate recording its mukhi and origin.",
     ],
     faqs: [
       {
@@ -108,8 +109,8 @@ export const collections: Collection[] = [
         a: "It is the traditional set of 8, 9 and 10 Mukhi Rudraksha, worn on the recommendation of astrologers and pandits in connection with Kaal Sarp Dosh. We make no medical or miraculous claims.",
       },
       {
-        q: "Is every bead in the combination certified?",
-        a: "Yes — each bead in the combination is individually Lab Certified for authenticity and origin.",
+        q: "Is every bead in the combination tested?",
+        a: "Yes. Each bead is tested individually, and the combination is then certified as a whole, so you receive one Lab Certificate for the finished piece.",
       },
     ],
   },
@@ -119,7 +120,7 @@ export const collections: Collection[] = [
     title: "Loose Rudraksha Beads — Unstrung, Lab Certified",
     h1: "Loose Rudraksha Beads",
     metaDescription:
-      "Lab Certified loose Rudraksha beads — single large-format Mukhi, unstrung, to set, string yourself or keep in puja. Nepal and Indonesia origin. Free shipping above ₹999.",
+      `Lab Certified loose Rudraksha beads — single large-format Mukhi, unstrung, to set, string yourself or keep in puja. Nepal and Indonesia origin. ${shippingHeadline}.`,
     eyebrow: "The collection",
     image: "/products/loose-gauri-1.jpg",
     intro: [

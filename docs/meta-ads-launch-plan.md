@@ -71,7 +71,7 @@ person to help you choose.*
 
 | Supporting message | Pillar | Proof point |
 |---|---|---|
-| Authenticity is documented, not claimed | 1 Certified | Certificate ships with every bead; combos certified per bead |
+| Authenticity is documented, not claimed | 1 Certified | Certificate ships with every bead; combos: every bead tested, one certificate per piece |
 | Chosen bead by bead, from Nepal and Indonesia | 2 Hand-selected | Origin on every listing; hand-finished silver, red thread |
 | Each mukhi carries a ruling deity and planet | 3 Tradition | Mukhi → deity/planet table; "worn on the recommendation of astrologers and pandits" |
 | The same care we gave thousands of customers, now direct | 5 Earned trust | Amazon/Flipkart history; 7-day returns (unused, sealed); free shipping >₹999 |

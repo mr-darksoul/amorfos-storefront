@@ -12,10 +12,11 @@ import {
   mukhiFaqs,
 } from "@/lib/mukhiCollections";
 import ProductCard from "@/components/ProductCard";
+import StartHere from "@/components/StartHere";
 import { getAllRatingSummaries } from "@/lib/reviews";
 import Reveal from "@/components/Reveal";
 import FaqList from "@/components/FaqList";
-import { featuredOrder } from "@/lib/productOrder";
+import { STARTER_IDS, featuredOrder, startHere, startHereReason } from "@/lib/productOrder";
 import { site } from "@/lib/site";
 import type { Product } from "@/lib/types";
 
@@ -137,6 +138,11 @@ export default async function CollectionPage({
   const ratings = await getAllRatingSummaries();
   const url = `${site.url}/collections/${v.slug}`;
   const isMukhi = !!v.facts;
+  // Form pages mix every mukhi, so they only suggest a piece when an everyday
+  // starter is among them (pendants yes; malas would open on a ₹4,499 one).
+  const pick = startHere(v.items);
+  const first = pick && (isMukhi || STARTER_IDS.includes(pick.id)) ? pick : null;
+  const rest = v.items.filter((p) => p.id !== first?.id);
   const listed = [...v.items, ...(v.extra?.items ?? [])];
 
   const jsonLd = [
@@ -221,6 +227,14 @@ export default async function CollectionPage({
           </p>
         </div>
 
+        {first && (
+          <StartHere
+            product={first}
+            reason={startHereReason(first, v.items)}
+            rating={first.mukhi ? ratings[first.mukhi] : null}
+          />
+        )}
+
         {/* Grid — on phones the pieces come before the background reading below. */}
         {v.items.length === 0 ? (
           <div className="py-16 text-center md:order-1">
@@ -229,13 +243,20 @@ export default async function CollectionPage({
               Browse all Rudraksha
             </Link>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:order-1 lg:grid-cols-3">
-            {v.items.map((p) => (
-              <ProductCard key={p.id} product={p} ratings={ratings} />
-            ))}
+        ) : rest.length > 0 ? (
+          <div className="md:order-1">
+            {first && (
+              <h2 className="mb-5 font-serif text-2xl text-ink">
+                {isMukhi ? `More ${v.h1}` : `More ${v.h1.toLowerCase().replace("rudraksha", "Rudraksha")}`}
+              </h2>
+            )}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3">
+              {rest.map((p) => (
+                <ProductCard key={p.id} product={p} ratings={ratings} />
+              ))}
+            </div>
           </div>
-        )}
+        ) : null}
 
         {/* About this bead / form */}
         <div className="mt-12 grid gap-8 border-t border-line pt-8 md:mb-10 md:mt-0 md:grid-cols-[1.5fr_1fr] md:border-b md:border-t-0 md:pb-8 md:pt-0">

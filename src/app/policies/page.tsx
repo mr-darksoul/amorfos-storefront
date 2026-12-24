@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { site } from "@/lib/site";
 import { COD, codRangeText } from "@/lib/cod";
+import { shippingPolicy } from "@/lib/promo";
 
 export const metadata: Metadata = {
   title: "Shipping, Returns & Authenticity",
@@ -14,8 +14,8 @@ const sections = [
     id: "shipping",
     title: "Shipping",
     body: [
-      `Free shipping on all orders above ₹${site.freeShippingThreshold}. A flat ₹79 applies below that.`,
-      "Orders are dispatched within 1–2 business days from Delhi and typically arrive in 3–6 business days, depending on your location.",
+      shippingPolicy,
+      "Orders are dispatched within 1–2 days from Delhi and typically arrive in 3–7 days, depending on your location.",
       "You'll receive tracking as soon as your order ships. For anything urgent, message us on WhatsApp.",
     ],
   },

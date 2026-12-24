@@ -9,6 +9,7 @@ import { site, waLink } from "@/lib/site";
 import ProductGallery from "@/components/ProductGallery";
 import ProductPurchase from "@/components/ProductPurchase";
 import OfferPriceNote from "@/components/OfferPriceNote";
+import { planetClause } from "@/lib/mukhi";
 import { promoFreeShipping, shippingFor, SHIPPING_FLAT } from "@/lib/promo";
 import { COD, codRangeText } from "@/lib/cod";
 import ProductCard from "@/components/ProductCard";
@@ -107,12 +108,12 @@ function productFaqs(p: Product, mukhiLabel?: string): { q: string; a: string }[
   if (p.beads?.length) {
     faqs.push({
       q: "Which beads are in this combination?",
-      a: `${p.beads.map((b) => `${b.mukhi} Mukhi (${b.origin})`).join(", ")} — each bead individually Lab Certified and linked in silver.`,
+      a: `${p.beads.map((b) => `${b.mukhi} Mukhi (${b.origin})`).join(", ")}, linked in silver. Each bead is tested individually, and the finished piece carries one Lab Certificate.`,
     });
   } else if (p.deity || p.planet) {
     faqs.push({
       q: `What is ${mukhiLabel ?? p.mukhiLabel} associated with?`,
-      a: `Traditionally, its ruling deity is ${p.deity}${p.planet ? ` and its ruling planet is ${p.planet}` : ""}. It is worn on the recommendation of astrologers and pandits; we make no medical or miraculous claims.`,
+      a: `Traditionally, its ruling deity is ${p.deity}${p.planet ? `, and ${planetClause(p.planet)}` : ""}. It is worn on the recommendation of astrologers and pandits; we make no medical or miraculous claims.`,
     });
   }
   faqs.push(

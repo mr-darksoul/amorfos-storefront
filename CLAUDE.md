@@ -50,6 +50,9 @@ Keep changes light/airy. Do not reintroduce a dark theme.
 ## Copy rules (baked in — do not violate)
 
 - Say **"Lab Certified"** only — never name a specific lab.
+- The certificate records **mukhi and origin**. In a **combination** every bead is tested individually but
+  the finished piece has **one certificate card**: never write "each bead individually certified"
+  (Manav, 2026-12-24).
 - **No medical or miraculous claims.** Frame as "worn on the recommendation of
   astrologers and pandits."
 - 7-day returns on unused, sealed products.
@@ -319,6 +322,8 @@ with the routes and go stale — the old ones quoted prices a year out of date).
   inherited by pages that forgot theirs); every indexable page sets its own.
 - Sitemap reads the **live** catalogue; empty collections are excluded and noindexed.
 - Homepage FAQs live in `lib/homeFaqs.ts` (shared with llms-full).
+- Shipping wording comes only from `lib/promo.ts` (`shippingHeadline` / `shippingClause` / `shippingPolicy`).
+- Mukhi pages and the pendant page open with one suggested piece (`StartHere.tsx`, `startHere()`).
 
 ## Editing the catalogue
 

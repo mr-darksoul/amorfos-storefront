@@ -5,6 +5,7 @@ import { mukhiCollections, primaryProductsFor } from "./mukhiCollections";
 import { buildHomeFaqs } from "./homeFaqs";
 import { displayName, inr } from "./format";
 import { COD, codRangeText } from "./cod";
+import { shippingPolicy } from "./promo";
 import { site } from "./site";
 import type { Product } from "./types";
 
@@ -20,7 +21,7 @@ const u = (path: string) => `${site.url}${path}`;
 const HOUSE_RULES = `- Rudraksha is described as **"Lab Certified"** only — never name a specific lab.
 - Amorfos makes **no medical or miraculous claims**. Beads are framed as traditional associations, "worn on the recommendation of astrologers and pandits."
 - Returns: **7 days** on unused products in original, sealed packaging (worn, used-in-puja or unsealed beads cannot be returned).
-- Shipping: dispatched within 1–2 days from Delhi, arrives in 3–7 days anywhere in India. **Free above ₹${site.freeShippingThreshold}**, otherwise flat ₹79.
+- Shipping: dispatched within 1–2 days from Delhi, arrives in 3–7 days anywhere in India. ${shippingPolicy}
 - Pay online via Razorpay (UPI / cards / netbanking)${COD.enabled ? `, or by **cash on delivery** on orders of ${codRangeText}, confirmed on WhatsApp before dispatch (limited-time discounts are for online payment only)` : ". No cash on delivery"}.
 - Amorfos sells only on its own site, https://amorfos.in — not on Amazon, Flipkart or other marketplaces.
 - Contact: ${site.email} · WhatsApp ${site.whatsappDisplay} · ${site.address}.`;
@@ -143,7 +144,7 @@ ${faqs.map((f) => `**${f.q}** ${f.a}`).join("\n\n")}
 
 ## Policies
 
-**Shipping.** Dispatched within 1–2 days from Delhi; arrives in 3–7 days. Tracking is shared when the order ships (${u("/track")}). Free above ₹${site.freeShippingThreshold}; flat ₹79 below.
+**Shipping.** Dispatched within 1–2 days from Delhi; arrives in 3–7 days. Tracking is shared when the order ships (${u("/track")}). ${shippingPolicy}
 
 **Returns.** Within 7 days of delivery on unused products in original, sealed packaging. Start a return on WhatsApp; refunds go to the original payment method after inspection (cash on delivery orders: by UPI or bank transfer).
 

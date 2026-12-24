@@ -27,9 +27,9 @@ export const MUKHI_META: Record<number, MukhiFacts> = {
   8: { deity: "Lord Ganesha", planet: "Rahu" },
   9: { deity: "Goddess Durga", planet: "Ketu" },
   10: { deity: "Lord Vishnu", planet: "Pacifies all planets" },
-  11: { deity: "Indra", planet: "All planets" },
+  11: { deity: "Hanuman and the Eleven Rudras", planet: "All planets" },
   12: { deity: "Lord Sun (Surya)", planet: "Sun (Surya)" },
-  13: { deity: "Kartikeya (Kamadeva)", planet: "Venus (Shukra)" },
+  13: { deity: "Indra and Kamadeva", planet: "Venus (Shukra)" },
   14: { deity: "Lord Hanuman", planet: "Saturn (Shani)" },
   15: { deity: "Pashupati", planet: "Saturn (Shani)" },
   16: { deity: "Lord Mahamrityunjaya", planet: "All planets" },
@@ -48,4 +48,14 @@ export const GAURI_SHANKAR: MukhiFacts = {
 export function mukhiFacts(mukhi: number | null | undefined): MukhiFacts | null {
   if (mukhi == null) return null;
   return MUKHI_META[mukhi] ?? null;
+}
+
+/**
+ * The planet as a clause for prose. The table's "All planets" and "Pacifies all
+ * planets" suit a spec row but read wrongly after "its ruling planet is".
+ */
+export function planetClause(planet: string): string {
+  if (/^all planets$/i.test(planet)) return "it is linked to all planets rather than one";
+  if (/^pacifies all planets$/i.test(planet)) return "it is said to pacify all planets rather than answer to one";
+  return `its ruling planet is ${planet}`;
 }

@@ -1,5 +1,7 @@
-import { MUKHI_META, GAURI_SHANKAR } from "./mukhi";
-import { inr } from "./format";
+import { MUKHI_META, GAURI_SHANKAR, planetClause } from "./mukhi";
+import { displayName, inr } from "./format";
+import { startHere, startHereReason } from "./productOrder";
+import { shippingClause, shippingHeadline } from "./promo";
 import type { Product } from "./types";
 
 /**
@@ -275,11 +277,11 @@ export const mukhiCollections: MukhiCollection[] = [
     aka: "Gyarah Mukhi",
     title: "11 Mukhi Rudraksha — Original, Lab Certified",
     metaLead:
-      "Buy original 11 Mukhi Rudraksha, the bead of Indra and the eleven Rudras — Lab Certified Nepali and Indonesian pendants.",
+      "Buy original 11 Mukhi Rudraksha, the bead of Hanuman and the eleven Rudras — Lab Certified Nepali and Indonesian pendants.",
     deity: m(11).deity,
     planet: m(11).planet,
     intro: [
-      "The 11 Mukhi Rudraksha carries eleven natural faces, representing the eleven Rudras and Indra, king of the gods. Associated with all planets, it is traditionally linked to courage, leadership and steady decision-making, and is valued by those who meditate seriously.",
+      "The 11 Mukhi Rudraksha carries eleven natural faces, representing the eleven Rudras, of whom Hanuman is traditionally counted a form. Associated with all planets, it is traditionally linked to courage, leadership and steady decision-making, and is valued by those who meditate seriously.",
       "Choose an 11 Mukhi from Nepal or Indonesia, set in hand-finished silver. Every bead is Lab Certified and worn on the recommendation of astrologers and pandits.",
     ],
     faqs: [
@@ -319,17 +321,17 @@ export const mukhiCollections: MukhiCollection[] = [
     aka: "Terah Mukhi",
     title: "13 Mukhi Rudraksha — Original, Lab Certified",
     metaLead:
-      "Buy original 13 Mukhi Rudraksha, the Kamadeva bead ruled by Venus — Lab Certified Nepali and Indonesian pendants.",
+      "Buy original 13 Mukhi Rudraksha, the bead of Indra and Kamadeva, ruled by Venus — Lab Certified Nepali and Indonesian pendants.",
     deity: m(13).deity,
     planet: m(13).planet,
     intro: [
-      "The 13 Mukhi Rudraksha carries thirteen natural faces and is linked to Kartikeya and Kamadeva, and to Indra in some traditions. Ruled by Venus (Shukra), it is traditionally associated with charisma, attraction and the fulfilment of worldly wishes.",
+      "The 13 Mukhi Rudraksha carries thirteen natural faces and is linked to Indra, king of the gods, and to Kamadeva. Ruled by Venus (Shukra), it is traditionally associated with charisma, attraction and the fulfilment of worldly wishes.",
       "Choose a 13 Mukhi from Nepal or Indonesia, set in hand-finished silver. Every bead is Lab Certified and worn on the recommendation of astrologers and pandits.",
     ],
     faqs: [
       {
         q: "What is the difference between 6 Mukhi and 13 Mukhi Rudraksha?",
-        a: "Both are ruled by Venus and linked to Kartikeya. The 13 Mukhi is far rarer and is also associated with Kamadeva — so it is usually chosen on an astrologer's specific recommendation.",
+        a: "Both are ruled by Venus. The 6 Mukhi is linked to Kartikeya; the 13 Mukhi, far rarer, is linked to Indra and Kamadeva — so it is usually chosen on an astrologer's specific recommendation.",
       },
     ],
     journalSlug: "13-mukhi-rudraksha-indra-bead",
@@ -461,7 +463,7 @@ const listJoin = (xs: string[]) =>
 export function mukhiMetaDescription(c: MukhiCollection, items: Product[]): string {
   const r = priceRange(items);
   const price = r ? ` From ${inr(r.min)}.` : "";
-  return `${c.metaLead}${price} Free shipping above ₹999.`;
+  return `${c.metaLead}${price} ${shippingHeadline}.`;
 }
 
 /**
@@ -476,7 +478,7 @@ export function mukhiFaqs(c: MukhiCollection, items: Product[]): { q: string; a:
   out.push({
     q: `Which deity and planet are associated with ${name}?`,
     a: `${name}${c.aka ? ` (${c.aka})` : ""} is traditionally associated with ${c.deity}${
-      c.planet ? `, and its ruling planet is ${c.planet}` : ""
+      c.planet ? `, and ${planetClause(c.planet)}` : ""
     }.`,
   });
 
@@ -489,7 +491,15 @@ export function mukhiFaqs(c: MukhiCollection, items: Product[]): { q: string; a:
       q: `What is the price of an original ${name}?`,
       a: `At Amorfos, a Lab Certified ${name} is priced ${range}, depending on origin${
         origins.length ? ` (${listJoin(origins)})` : ""
-      }, bead size and form. Prices include taxes; shipping is free above ₹999.`,
+      }, bead size and form. Prices include taxes; ${shippingClause}.`,
+    });
+  }
+
+  const first = startHere(items);
+  if (first && items.length > 1) {
+    out.push({
+      q: `Which ${name} should I buy first?`,
+      a: `We suggest starting with the ${displayName(first)} at ${inr(first.price)}. ${startHereReason(first, items)} If your astrologer or pandit has advised a particular origin or form, follow that instead.`,
     });
   }
 

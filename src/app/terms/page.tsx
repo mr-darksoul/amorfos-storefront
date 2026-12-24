@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { shippingPolicy } from "@/lib/promo";
 import { COD, codRangeText } from "@/lib/cod";
 
 export const metadata: Metadata = {
@@ -91,13 +92,12 @@ export default function TermsPage() {
           <h2 className="font-serif text-2xl text-ink">5. Shipping</h2>
           <div className="mt-4 space-y-3 leading-relaxed">
             <p>
-              Orders are dispatched within 1–2 business days from Delhi. Delivery typically
-              takes 3–6 business days, depending on your location. You will receive a tracking
+              Orders are dispatched within 1–2 days from Delhi. Delivery typically takes
+              3–7 days, depending on your location. You will receive a tracking
               number once your order ships.
             </p>
             <p>
-              Shipping is free on orders above ₹{site.freeShippingThreshold}. A flat charge of ₹79
-              applies to orders below this threshold.
+              {shippingPolicy}
             </p>
             <p>
               Risk of loss or damage passes to you upon handover to the courier. If your

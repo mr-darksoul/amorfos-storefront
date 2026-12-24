@@ -108,12 +108,24 @@ function assertConfigured() {
   }
 }
 
+/**
+ * The generator's placeholder (`scaffold` in lib/articleGenerator.ts) carries
+ * the internal brief. One was published in August 2026 and stayed live for
+ * months, so publishing now refuses it.
+ */
+function assertPublishable(article: Article) {
+  if (/draft scaffold/i.test(JSON.stringify(article.body ?? []))) {
+    throw new Error("This article is still the draft placeholder. Write the body before publishing.");
+  }
+}
+
 /** Insert a new article. Defaults to draft so nothing publishes by accident. */
 export async function addArticle(
   article: Article,
   status: ArticleStatus = "draft",
 ): Promise<void> {
   assertConfigured();
+  if (status === "published") assertPublishable(article);
   const { error } = await supabase()
     .from("articles")
     .insert({
@@ -144,6 +156,10 @@ export async function setArticleStatus(
   status: ArticleStatus,
 ): Promise<void> {
   assertConfigured();
+  if (status === "published") {
+    const row = await getArticleForAdmin(slug);
+    if (row) assertPublishable(row.article);
+  }
   const { error } = await supabase()
     .from("articles")
     .update({

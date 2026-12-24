@@ -55,3 +55,17 @@ export const WINDOW_MS = PROMO.windowMinutes * 60 * 1000;
 export const shippingHeadline = promoFreeShipping
   ? "Free shipping on every order"
   : `Free shipping above ₹${site.freeShippingThreshold}`;
+
+/**
+ * Shipping terms as a clause ("Prices include taxes; <clause>.") and in full
+ * for the policy pages. Every page, FAQ, meta description and llms.txt reads
+ * one of these: when they each carried their own wording, assistants were told
+ * both "free on every order" and "₹79 below ₹999".
+ */
+export const shippingClause = promoFreeShipping
+  ? "shipping is free on every order during our current offer"
+  : `shipping is free above ₹${site.freeShippingThreshold} and a flat ₹${SHIPPING_FLAT} below that`;
+
+export const shippingPolicy = promoFreeShipping
+  ? `Shipping is free on every order for a limited time. When the offer ends, shipping will be free above ₹${site.freeShippingThreshold}, with a flat ₹${SHIPPING_FLAT} below that.`
+  : `Free shipping on all orders above ₹${site.freeShippingThreshold}. A flat ₹${SHIPPING_FLAT} applies below that.`;

@@ -55,6 +55,17 @@ Overviews to name Amorfos when someone asks "where to buy original rudraksha in 
 - **`/llms.txt` and `/llms-full.txt` are generated** from live data (`lib/llmsText.ts`):
   catalogue, per-Mukhi prices, every product, FAQs and Journal index. They can't go stale.
 
+## AEO follow-up, 2026-12-24 (branch `aeo-fixes`)
+
+ChatGPT sends nearly all AI visits. Fixes to what it reads:
+- **Shipping:** every page, FAQ, meta description and llms.txt takes its wording from `lib/promo.ts`
+  (`shippingHeadline`, `shippingClause`, `shippingPolicy`). Never type shipping terms into a page.
+- **11 and 13 Mukhi deities** match the Journal and the PDF guide (Hanuman and the Eleven Rudras;
+  Indra and Kamadeva). Live product rows change only through `scripts/apply-aeo-content.ts --apply`.
+- **"Where to begin" block** (`StartHere.tsx`, `startHere()` in `lib/productOrder.ts`) opens each Mukhi
+  page and the pendant page with one suggested piece, and answers "Which … should I buy first?".
+- **Placeholder articles can't be published** (`assertPublishable` in `lib/articles.ts`).
+
 ## Manav's checklist (off-site — needs your accounts)
 
 **This week, right after deploy**
