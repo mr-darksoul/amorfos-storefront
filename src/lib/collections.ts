@@ -40,7 +40,7 @@ export const collections: Collection[] = [
     image: "/products/pendant-7-mukhi-1.jpg",
     intro: [
       "A Rudraksha pendant is the simplest way to keep a single certified bead close — one hand-selected Mukhi set in a hand-finished silver capping, strung on red thread to wear every day. Each Mukhi, or face of the bead, carries its own ruling deity and planet, so the pendant you choose is usually guided by the bead's traditional association.",
-      "Every Amorfos Rudraksha pendant is Lab Certified for authenticity and origin, and traditionally worn on the recommendation of astrologers and pandits. Browse the full range below — from the everyday 5 Mukhi to the rarer 11, 12 and 14 Mukhi beads — across Nepal and Indonesia origin.",
+      "Every Amorfos Rudraksha pendant is Lab Certified for authenticity and origin, and traditionally worn on the recommendation of astrologers and pandits. The full range runs from the everyday 5 Mukhi to the rarer 11, 12 and 14 Mukhi beads, across Nepal and Indonesia origin.",
     ],
     faqs: [
       {
@@ -68,7 +68,7 @@ export const collections: Collection[] = [
     image: "/products/mala-5-mukhi-1.jpg",
     intro: [
       "A Rudraksha mala is a 108 + 1 bead strand, hand-knotted on red thread and finished with a tassel — made for japa, meditation and daily wear. The extra bead, the guru bead, marks where each round of 108 begins and ends.",
-      "Our malas are strung from a single Mukhi for a consistent strand, Lab Certified for authenticity, and traditionally worn on the recommendation of astrologers and pandits. Choose from the calming 5 Mukhi, the Lakshmi 7 Mukhi and more below.",
+      "Our malas are strung from a single Mukhi for a consistent strand, Lab Certified for authenticity, and traditionally worn on the recommendation of astrologers and pandits. Choose from the calming 5 Mukhi, the Lakshmi 7 Mukhi and more.",
     ],
     faqs: [
       {
@@ -124,7 +124,7 @@ export const collections: Collection[] = [
     image: "/products/loose-gauri-1.jpg",
     intro: [
       "Loose Rudraksha beads are supplied unstrung — single, large-format Mukhi to set in your own capping, string into a piece, or keep in puja at home. They suit collectors and anyone who wants the bead itself, without a fixed setting.",
-      "Each loose bead is Lab Certified for authenticity and origin, and traditionally kept on the recommendation of astrologers and pandits. Browse rarer Mukhi and Gauri Shankar beads across Nepal and Indonesia origin below.",
+      "Each loose bead is Lab Certified for authenticity and origin, and traditionally kept on the recommendation of astrologers and pandits. Browse rarer Mukhi and Gauri Shankar beads across Nepal and Indonesia origin.",
     ],
     faqs: [
       {

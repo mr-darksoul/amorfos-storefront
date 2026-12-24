@@ -11,7 +11,7 @@ import type { Product } from "@/lib/types";
 import { MinusIcon, PlusIcon, CheckIcon } from "./icons";
 
 export default function ProductPurchase({ product }: { product: Product }) {
-  const { add, close } = useCart();
+  const { add, items, setQty: setCartQty } = useCart();
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -63,8 +63,12 @@ export default function ProductPurchase({ product }: { product: Product }) {
   };
 
   const handleBuyNow = () => {
-    add(product.id, qty);
-    close(); // add() opens the cart drawer, which would cover the checkout page
+    // Pressing Buy now again (say, after coming back from checkout) must not
+    // double the quantity, so a piece already in the cart is only topped up.
+    const inCart = items.find((i) => i.id === product.id);
+    if (inCart) setCartQty(product.id, Math.max(inCart.qty, qty));
+    // Keep the cart drawer shut: open, it would cover the checkout page.
+    else add(product.id, qty, { openDrawer: false });
     router.push("/checkout");
   };
 
@@ -91,15 +95,16 @@ export default function ProductPurchase({ product }: { product: Product }) {
   }
 
   return (
-    <div className="mt-8">
+    <div className="mt-5 md:mt-8">
       {tracked && stock <= 5 && (
         <p className="mb-3 text-xs font-medium text-rudra">Only {stock} left</p>
       )}
-      <div ref={buttonsRef} className="flex items-center gap-4">
-        <div className="flex items-center gap-4 rounded-full border border-line px-3 py-2.5">
+      <div ref={buttonsRef} className="flex items-center gap-3">
+        <div className="flex items-center rounded-full border border-line-strong px-0.5">
           <button
             onClick={() => setQty((q) => Math.max(1, q - 1))}
-            className="text-ink-dim hover:text-ink"
+            className="grid size-11 place-items-center text-ink-dim hover:text-ink disabled:opacity-40"
+            disabled={qty <= 1}
             aria-label="Decrease quantity"
           >
             <MinusIcon className="size-4" />
@@ -107,7 +112,7 @@ export default function ProductPurchase({ product }: { product: Product }) {
           <span className="w-6 text-center text-sm tabular-nums">{qty}</span>
           <button
             onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
-            className="text-ink-dim hover:text-ink disabled:opacity-40"
+            className="grid size-11 place-items-center text-ink-dim hover:text-ink disabled:opacity-40"
             disabled={qty >= maxQty}
             aria-label="Increase quantity"
           >
@@ -115,7 +120,7 @@ export default function ProductPurchase({ product }: { product: Product }) {
           </button>
         </div>
 
-        <button onClick={handleAdd} className="btn btn-outline flex-1">
+        <button onClick={handleAdd} className="btn btn-outline flex-1 px-4">
           {added ? (
             <>
               <CheckIcon className="size-4" /> Added

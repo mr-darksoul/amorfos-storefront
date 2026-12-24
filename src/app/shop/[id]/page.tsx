@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getAdminProducts, getAdminProduct, getAdminRelated, getLegacyProduct } from "@/lib/adminProducts";
 import { collectionHref } from "@/lib/collections";
 import { mukhiCollectionFor } from "@/lib/mukhiCollections";
-import { inr, displayName } from "@/lib/format";
+import { inr, displayDescription, displayName } from "@/lib/format";
 import { site, waLink } from "@/lib/site";
 import ProductGallery from "@/components/ProductGallery";
 import ProductPurchase from "@/components/ProductPurchase";
@@ -13,6 +13,8 @@ import { promoFreeShipping, shippingFor, SHIPPING_FLAT } from "@/lib/promo";
 import { COD, codRangeText } from "@/lib/cod";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
+import Stars from "@/components/Stars";
+import FaqList from "@/components/FaqList";
 import { ShieldIcon, TruckIcon, ReturnIcon, CheckIcon } from "@/components/icons";
 import ReviewSection from "@/components/ReviewSection";
 import ReviewForm from "@/components/ReviewForm";
@@ -184,7 +186,7 @@ export default async function ProductPage({
       ),
     ],
     ["Origin", product.origin],
-    ["Bead size", product.beadSize],
+    ...(realSize(product.beadSize) ? [["Bead size", product.beadSize] as [string, string]] : []),
     ["Ruling deity", product.deity],
     ["Ruling planet", product.planet],
     [
@@ -236,7 +238,7 @@ export default async function ProductPage({
     image: product.images.length
       ? product.images.map((i) => (/^https?:\/\//.test(i) ? i : `${site.url}${i}`))
       : [`${site.url}/shop/${product.id}/og`],
-    description: `${product.tagline} ${product.description}`.trim(),
+    description: `${product.tagline} ${displayDescription(product)}`.trim(),
     brand: { "@type": "Brand", name: site.name },
     category: `Rudraksha ${product.categoryLabel}`,
     itemCondition: "https://schema.org/NewCondition",
@@ -329,9 +331,9 @@ export default async function ProductPage({
         }}
       />
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 md:py-12">
+      <div className="mx-auto max-w-7xl px-5 pb-8 pt-2 sm:px-8 md:py-10">
         {/* Breadcrumb */}
-        <nav className="mb-8 flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-ink-faint">
+        <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-sm text-ink-faint md:mb-8">
           <Link href="/shop" className="hover:text-gold-soft">Shop</Link>
           <span>/</span>
           <Link href={collectionHref(product.category)} className="hover:text-gold-soft">
@@ -347,7 +349,7 @@ export default async function ProductPage({
           )}
         </nav>
 
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-14 md:items-start">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-14 md:items-start">
           {/* Gallery — sticky on desktop so it doesn't stretch to the info column */}
           <div className="md:sticky md:top-28 md:self-start">
             <ProductGallery images={product.images} name={product.name} />
@@ -355,28 +357,16 @@ export default async function ProductPage({
 
           {/* Info */}
           <div className="md:py-4">
-            <p className="eyebrow mb-3">{product.categoryLabel} · {product.origin}</p>
-            <h1 className="display text-4xl sm:text-5xl">{title}</h1>
+            <h1 className="display text-[2rem] sm:text-5xl">{title}</h1>
 
             {/* Inline rating */}
             {reviewSummary.total > 0 && (
               <a
                 href="#reviews"
-                className="mt-3 inline-flex items-center gap-2 group"
+                className="group mt-2 inline-flex min-h-8 items-center gap-2 md:mt-3"
                 aria-label={`Rated ${reviewSummary.average.toFixed(1)} out of 5 from ${reviewSummary.total} review${reviewSummary.total !== 1 ? "s" : ""} — jump to reviews`}
               >
-                <span className="flex items-center gap-px">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <svg key={n} viewBox="0 0 20 20" className="size-4 shrink-0" aria-hidden>
-                      <path
-                        d="M10 1l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.3l-5.2 2.7 1-5.8L1.6 7.1l5.8-.8z"
-                        fill={reviewSummary.average >= n ? "var(--color-gold)" : "var(--color-paper-soft)"}
-                        stroke="var(--color-gold)"
-                        strokeWidth="0.6"
-                      />
-                    </svg>
-                  ))}
-                </span>
+                <Stars rating={reviewSummary.average} label="" size="size-4" />
                 <span className="text-sm text-ink-dim tabular-nums">
                   {reviewSummary.average.toFixed(1)}
                 </span>
@@ -386,16 +376,15 @@ export default async function ProductPage({
               </a>
             )}
 
-            <p className="mt-4 text-lg leading-relaxed text-ink-dim">{product.tagline}</p>
-
             {/* Price */}
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-2 flex items-center gap-3 md:mt-5">
               <span className="font-serif text-3xl text-ink">{inr(product.price)}</span>
             </div>
             <p className="mt-1 text-xs text-ink-faint">
               Inclusive of all taxes · Ships within 1–2 days, arrives in 3–7
             </p>
             <OfferPriceNote price={product.price} />
+            <p className="mt-4 text-base leading-relaxed text-ink-dim md:text-lg">{product.tagline}</p>
 
             <ProductPurchase product={product} />
 
@@ -405,13 +394,13 @@ export default async function ProductPage({
               <Assurance Icon={TruckIcon} label={promoFreeShipping ? "Free shipping" : `Free over ₹${site.freeShippingThreshold}`} />
               <Assurance Icon={ReturnIcon} label="7-day returns" />
             </div>
-            <p className="mt-3 text-center text-[0.7rem] uppercase tracking-[0.18em] text-ink-faint">
+            <p className="mt-3 text-center text-sm text-ink-faint">
               {site.trackRecord}
             </p>
 
             {/* Description */}
             <div className="mt-8">
-              <p className="leading-relaxed text-ink-dim">{product.description}</p>
+              <p className="leading-relaxed text-ink-dim">{displayDescription(product)}</p>
             </div>
 
             {/* Benefits */}
@@ -479,17 +468,9 @@ export default async function ProductPage({
         </div>
 
         {/* Q&A — also emitted as FAQPage JSON-LD above */}
-        <section className="mt-20 border-t border-line pt-12">
-          <p className="eyebrow mb-3">Good to know</p>
+        <section className="mt-14 md:mt-20">
           <h2 className="display mb-6 text-3xl sm:text-4xl">Questions, answered</h2>
-          <dl className="max-w-3xl divide-y divide-line">
-            {faqs.map((f) => (
-              <div key={f.q} className="py-5">
-                <dt className="font-serif text-xl text-ink">{f.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-ink-dim">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <FaqList items={faqs} className="max-w-3xl" />
           {mukhiPage && (
             <Link
               href={`/collections/${mukhiPage.slug}`}
@@ -535,7 +516,7 @@ function Assurance({
   return (
     <div className="flex flex-col items-center gap-2">
       <Icon className="size-6 text-gold" />
-      <span className="text-[0.7rem] tracking-wide text-ink-dim">{label}</span>
+      <span className="text-xs text-ink-dim">{label}</span>
     </div>
   );
 }

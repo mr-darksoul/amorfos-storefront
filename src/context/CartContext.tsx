@@ -77,9 +77,12 @@ interface CartContextValue {
   count: number;
   subtotal: number;
   isOpen: boolean;
+  /** The live catalogue once fetched (empty before that) — powers header search. */
+  catalogue: Product[];
   open: () => void;
   close: () => void;
-  add: (id: string, qty?: number) => void;
+  /** Adds to the cart and opens the drawer; pass `openDrawer: false` to go straight to checkout. */
+  add: (id: string, qty?: number, opts?: { openDrawer?: boolean }) => void;
   remove: (id: string) => void;
   setQty: (id: string, qty: number) => void;
   clear: () => void;
@@ -145,14 +148,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lines, hydrated]);
 
-  // Lock body scroll while the drawer is open.
-  useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
-
   const items: CartItem[] = useMemo(() => {
     return lines
       .map((l) => {
@@ -165,6 +160,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       .filter((x): x is CartItem => x !== null);
   }, [lines, liveProducts]);
 
+  const catalogue = useMemo(() => Object.values(liveProducts), [liveProducts]);
   const count = items.reduce((n, i) => n + i.qty, 0);
   const subtotal = items.reduce((n, i) => n + i.lineTotal, 0);
 
@@ -173,11 +169,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     count,
     subtotal,
     isOpen,
+    catalogue,
     open: () => setIsOpen(true),
     close: () => setIsOpen(false),
-    add: (id, qty) => {
+    add: (id, qty, opts) => {
       dispatch({ type: "add", id, qty });
-      setIsOpen(true);
+      if (opts?.openDrawer !== false) setIsOpen(true);
       // Fire AddToCart centrally so every entry point (PDP, cards, buy-now)
       // is tracked. Resolve the product for price/name; skip if unknown.
       const p = liveProducts[id] ?? products.find((x) => x.id === id);

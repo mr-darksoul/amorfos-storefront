@@ -194,9 +194,9 @@ Palette, type and logo are **non-negotiable** and mirror `web/src/app/globals.cs
 | Paper Soft | `#e7dcc6` | Hover / inset / tracks |
 | Ink | `#221b12` | Primary text (espresso) |
 | Ink Dim | `#5d5340` | Secondary text |
-| Ink Faint | `#8a7d66` | Tertiary / captions |
-| **Gold** | `#97712f` | **The single accent** — deep antique gold (buttons, eyebrows, rules) |
-| Gold Soft | `#b08a3f` | Brighter gold for emphasis/italic highlights |
+| Ink Faint | `#6f634b` | Tertiary / captions |
+| **Gold** | `#856122` | **The single accent** — deep antique gold (buttons, eyebrows, rules) |
+| Gold Bright | `#c9a45c` | Gold text on dark chips over photography only (never on ivory: too faint to read) |
 | Gold Deep | `#6f521f` | Hover / pressed gold |
 | Rudra Brown | `#7a4326` | The rudraksha's own brown (sparingly) |
 

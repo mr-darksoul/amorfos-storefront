@@ -14,6 +14,8 @@ import {
 import ProductCard from "@/components/ProductCard";
 import { getAllRatingSummaries } from "@/lib/reviews";
 import Reveal from "@/components/Reveal";
+import FaqList from "@/components/FaqList";
+import { featuredOrder } from "@/lib/productOrder";
 import { site } from "@/lib/site";
 import type { Product } from "@/lib/types";
 
@@ -49,9 +51,7 @@ async function resolve(slug: string): Promise<View | null> {
   const all = await getAdminProducts();
 
   if (form) {
-    const items = all
-      .filter((p) => p.category === form.category)
-      .sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller));
+    const items = featuredOrder(all.filter((p) => p.category === form.category));
     return {
       slug: form.slug,
       title: form.title,
@@ -186,7 +186,7 @@ export default async function CollectionPage({
   ];
 
   const pill =
-    "rounded-full border border-line px-4 py-2 text-sm text-ink-dim transition-colors hover:border-line-strong hover:text-ink";
+    "inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-sm text-ink-dim transition-colors hover:border-line-strong hover:text-ink";
 
   return (
     <>
@@ -195,9 +195,9 @@ export default async function CollectionPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 md:py-16">
+      <div className="mx-auto flex max-w-7xl flex-col px-5 pb-12 pt-2 sm:px-8 md:py-10">
         {/* Breadcrumb */}
-        <nav className="mb-8 flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-ink-faint">
+        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-sm text-ink-faint md:mb-8">
           {isMukhi ? (
             <Link href="/collections" className="hover:text-gold-soft">Collections</Link>
           ) : (
@@ -208,67 +208,69 @@ export default async function CollectionPage({
         </nav>
 
         {/* Page head */}
-        <div className="mb-10 border-b border-line pb-8">
-          <p className="eyebrow mb-3">{v.eyebrow}</p>
+        <div className="mb-5">
           <h1 className="display text-4xl sm:text-5xl">{v.h1}</h1>
           {v.aka && (
-            <p className="mt-2 font-serif text-lg italic text-ink-dim">Also called {v.aka}</p>
+            <p className="mt-1.5 font-serif text-lg italic text-ink-dim">Also called {v.aka}</p>
           )}
-          <div className="mt-5 grid gap-8 md:grid-cols-[1.5fr_1fr]">
-            <div className="max-w-2xl space-y-4 text-sm leading-relaxed text-ink-dim">
-              {v.intro.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-              {v.guide && (
-                <p>
-                  <Link href={v.guide.href} className="text-gold-soft underline-offset-4 hover:underline">
-                    {v.guide.label} →
-                  </Link>
-                </p>
-              )}
-            </div>
-            {v.facts && (
-              <dl className="h-fit divide-y divide-line self-start rounded-sm border border-line text-sm">
-                {v.facts.map(([k, val]) => (
-                  <div key={k} className="flex justify-between gap-4 px-4 py-3">
-                    <dt className="text-ink-faint">{k}</dt>
-                    <dd className="text-right text-ink">{val}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-          <p className="mt-5 text-xs uppercase tracking-[0.18em] text-ink-faint">
-            {v.items.length} {v.items.length === 1 ? "piece" : "pieces"} ·{" "}
-            <Link href={v.filterHref} className="text-gold-soft hover:text-gold">
-              {isMukhi ? "Browse all Rudraksha" : "Filter by origin & mukhi"}
+          <p className="mt-2 text-sm text-ink-faint">
+            {v.items.length} {v.items.length === 1 ? "piece" : "pieces"}, each Lab Certified.{" "}
+            <Link href={v.filterHref} className="text-gold underline max-md:mt-1 max-md:block max-md:w-fit underline-offset-4 hover:text-gold-deep">
+              {isMukhi ? "Browse all Rudraksha" : "Filter by mukhi, price & origin"}
             </Link>
           </p>
         </div>
 
-        {/* Grid */}
+        {/* Grid — on phones the pieces come before the background reading below. */}
         {v.items.length === 0 ? (
-          <div className="py-24 text-center">
+          <div className="py-16 text-center md:order-1">
             <p className="font-serif text-2xl text-ink-dim">Pieces coming soon.</p>
             <Link href="/shop" className="btn btn-outline mt-6">
               Browse all Rudraksha
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:order-1 lg:grid-cols-3">
             {v.items.map((p) => (
               <ProductCard key={p.id} product={p} ratings={ratings} />
             ))}
           </div>
         )}
 
+        {/* About this bead / form */}
+        <div className="mt-12 grid gap-8 border-t border-line pt-8 md:mb-10 md:mt-0 md:grid-cols-[1.5fr_1fr] md:border-b md:border-t-0 md:pb-8 md:pt-0">
+          <div className="max-w-2xl space-y-4 text-sm leading-relaxed text-ink-dim">
+            <h2 className="font-serif text-2xl text-ink md:sr-only">About {v.h1}</h2>
+            {v.intro.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            {v.guide && (
+              <p>
+                <Link href={v.guide.href} className="text-gold underline underline-offset-4 hover:text-gold-deep">
+                  {v.guide.label}
+                </Link>
+              </p>
+            )}
+          </div>
+          {v.facts && (
+            <dl className="h-fit divide-y divide-line self-start rounded-sm border border-line text-sm">
+              {v.facts.map(([k, val]) => (
+                <div key={k} className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="text-ink-faint">{k}</dt>
+                  <dd className="text-right text-ink">{val}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+
         {v.extra && (
-          <section className="mt-20">
+          <section className="mt-16 md:order-2 md:mt-20">
             <Reveal className="mb-8">
               <p className="eyebrow mb-3">Also in a set</p>
               <h2 className="display text-3xl sm:text-4xl">{v.extra.heading}</h2>
             </Reveal>
-            <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3">
               {v.extra.items.map((p) => (
                 <ProductCard key={p.id} product={p} ratings={ratings} />
               ))}
@@ -277,21 +279,13 @@ export default async function CollectionPage({
         )}
 
         {/* FAQ — also emitted as FAQPage JSON-LD above */}
-        <section className="mt-24 border-t border-line pt-12">
+        <section className="mt-16 md:order-3 md:mt-24">
           <Reveal className="mb-8">
-            <p className="eyebrow mb-3">Good to know</p>
             <h2 className="display text-3xl sm:text-4xl">
               {isMukhi ? `${v.h1}, answered` : "Questions, answered"}
             </h2>
           </Reveal>
-          <dl className="max-w-3xl divide-y divide-line">
-            {v.faqs.map((f) => (
-              <div key={f.q} className="py-6">
-                <dt className="font-serif text-xl text-ink">{f.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-ink-dim">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <FaqList items={v.faqs} className="max-w-3xl" />
           <p className="mt-6 max-w-3xl text-xs leading-relaxed text-ink-faint">
             Rudraksha is worn on the recommendation of astrologers and pandits. We
             make no medical or miraculous claims.
@@ -299,7 +293,7 @@ export default async function CollectionPage({
         </section>
 
         {/* Internal linking — every Mukhi and form page links to its siblings */}
-        <section className="mt-20 space-y-8">
+        <section className="mt-16 space-y-8 md:order-4 md:mt-20">
           <div>
             <p className="eyebrow mb-4">Shop by Mukhi</p>
             <div className="flex flex-wrap gap-2">

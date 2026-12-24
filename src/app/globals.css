@@ -18,9 +18,10 @@
   --color-paper-soft: #e7dcc6;     /* hover / inset / track */
   --color-ink: #221b12;         /* primary text (espresso) */
   --color-ink-dim: #5d5340;     /* secondary text */
-  --color-ink-faint: #8a7d66;   /* tertiary / captions */
-  --color-gold: #97712f;         /* deep antique gold accent */
-  --color-gold-soft: #b08a3f;    /* brighter gold for emphasis */
+  --color-ink-faint: #6f634b;   /* tertiary / captions — ≥4.5:1 on paper & raised */
+  --color-gold: #856122;         /* deep antique gold accent — ≥4.5:1 on paper & raised */
+  --color-gold-soft: #856122;    /* links & hover text on the light ground (same as gold, for contrast) */
+  --color-gold-bright: #c9a45c;  /* gold text on dark chips over photography only */
   --color-gold-deep: #6f521f;
   --color-rudra: #7a4326;        /* rudraksha brown */
   --color-dark: #221b12;         /* dark chips / gradients over imagery */
@@ -35,8 +36,11 @@
 }
 
 /* ── Base ─────────────────────────────────────────────────────── */
-* {
-  border-color: var(--color-line);
+/* In the base layer so border-colour utilities (border-gold, …) can override it. */
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
 }
 
 html {
@@ -89,13 +93,13 @@ body {
 .reveal {
   opacity: 0;
   transform: translateY(22px);
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -114,47 +118,65 @@ body {
 }
 
 /* ── Buttons ──────────────────────────────────────────────────── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 0.95rem 1.9rem;
-  border-radius: 2px;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
-}
-.btn-primary {
-  background: var(--color-gold);
-  color: var(--color-cream);
-}
-.btn-primary:hover { background: var(--color-gold-deep); }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-outline {
-  border: 1px solid var(--color-line-strong);
-  color: var(--color-ink);
-  background: transparent;
-}
-.btn-outline:hover {
-  border-color: var(--color-gold);
-  color: var(--color-gold);
-}
-/* Tighter button for narrow bars (e.g. the sticky mobile purchase bar). */
-.btn-compact {
-  padding: 0.85rem 0.95rem;
-  letter-spacing: 0.1em;
+/* In the components layer so utilities on the same element (md:hidden, px-4, …) win. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.95rem 1.9rem;
+    border-radius: 2px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--color-gold);
+    color: var(--color-cream);
+  }
+  .btn-primary:hover { background: var(--color-gold-deep); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-outline {
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-ink);
+    background: transparent;
+  }
+  .btn-outline:hover {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+  }
+  /* Tighter button for narrow bars (e.g. the sticky mobile purchase bar). */
+  .btn-compact {
+    padding: 0.85rem 0.95rem;
+    letter-spacing: 0.1em;
+  }
 }
 
 /* While the sticky purchase bar is up (phones, product pages): keep the page's
    last content and the WhatsApp button clear of it. */
 @media (max-width: 767px) {
   html[data-sticky-buy] body { padding-bottom: 5rem; }
-  html[data-sticky-buy] .wa-float { bottom: 5.75rem; }
+  html[data-sticky-buy] .wa-float { bottom: 5.25rem; }
 }
+
+/* iOS Safari zooms the whole page when a focused field is under 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea { font-size: 16px; }
+}
+
+/* Example text should not read as an answer already filled in. */
+::placeholder { opacity: 0.7; }
+
+/* Accordion marker (components/FaqList.tsx) */
+.faq summary { list-style: none; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq details[open] .faq-mark { transform: rotate(45deg); }
 
 /* Subtle film-grain layer for depth on flat color fields */
 .grain::before {

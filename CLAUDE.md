@@ -22,7 +22,9 @@ early and rejected as "too dark"; the brand is now **light, warm and airy**.
 - `--color-paper` `#f6f1e7` — warm ivory, primary background (the page's light *ground*)
 - `--color-paper-raised` `#efe7d5`, `--color-paper-soft` `#e7dcc6` — raised/inset surfaces
 - `--color-ink` `#221b12` — primary text (espresso); `ink-dim` / `ink-faint` for secondary/tertiary
-- `--color-gold` `#97712f` — single deep antique-gold accent (`gold-soft`, `gold-deep` variants)
+- `--color-gold` `#856122` — single deep antique-gold accent (`gold-deep` for hover; `gold-soft` is
+  the same value; `gold-bright` only for text on dark chips). Deepened from `#97712f` with
+  `ink-faint` so small text reaches 4.5:1 on paper and paper-raised.
 - `--color-rudra` `#7a4326` — rudraksha brown
 - `--color-dark` / `--color-cream` — only for chips/gradients that sit over product photography
   (dark ground / light text respectively)
@@ -392,10 +394,20 @@ All env vars are set in Vercel production:
   of 2026-07-06 — see `docs/content-marketing-strategy.md` §4–5 to add more)
 - Google Search Console: verified (manav.mba24@gmail.com), sitemap submitted 2026-06-28
 
+**Storefront UX conventions:**
+- `.btn*` and the default border colour live in CSS layers, so utilities on the same element win.
+- `Reveal` renders visible HTML and only hides content still below the fold after mount: never gate
+  above-the-fold content on JavaScript.
+- Shop filters, sort and search (`?q=`) live in the URL (`ShopClient.tsx`), so Back keeps them.
+  Default order is `featuredOrder` (`lib/productOrder.ts`): photographed pieces, then `STARTER_IDS`.
+- Search: `SearchOverlay.tsx` + `lib/productSearch.ts` (understands "panch mukhi", deity, origin).
+- Drawers and sheets use `useDialog` + `inert`. "Buy it now" adds with `openDrawer: false`, because an
+  open cart drawer covers `/checkout`.
+- Collection pages show pieces before the long intro on phones (CSS order puts it back on desktop).
+
 **Remaining gaps:**
 - **~107 of 181 products have no images** — render placeholder glyphs. Add photos
   before promoting widely. (Manav is sourcing photos as of 2026-07-06.)
-- No product search.
 - No social links in the footer (no handles configured yet).
 
 **Closed gaps (2026-07-06 review fixes):**

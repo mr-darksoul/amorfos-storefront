@@ -14,23 +14,20 @@ export default function Reveal({
   as?: keyof React.JSX.IntrinsicElements;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  // Server HTML is always visible, so nothing waits for JavaScript to paint
+  // (the hero used to be blank until hydration). Only content that is still
+  // below the fold once we mount is hidden, then faded in on scroll.
+  const [phase, setPhase] = useState<"static" | "hidden" | "shown">("static");
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // Reveal immediately if the element is already in view on mount (e.g. the
-    // above-the-fold hero, or a page opened in a background tab where the
-    // IntersectionObserver is throttled until the tab becomes visible).
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) {
-      setVisible(true);
-      return;
-    }
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    setPhase("hidden");
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
+          setPhase("shown");
           io.disconnect();
         }
       },
@@ -44,7 +41,7 @@ export default function Reveal({
   return (
     <Comp
       ref={ref}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
+      className={`${phase === "static" ? "" : phase === "hidden" ? "reveal" : "reveal is-visible"} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}

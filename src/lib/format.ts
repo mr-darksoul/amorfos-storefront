@@ -67,3 +67,16 @@ export function displayName(p: {
     .replace(/^[\s,—-]+|[\s,—-]+$/g, "")
     .trim();
 }
+
+/**
+ * Some stored descriptions carry the catalogue template's "varies" placeholder
+ * ("A hand-selected Nepal bead (approx. varies)…"). Show the real bead size
+ * where the product has one, otherwise drop the phrase.
+ */
+export function displayDescription(p: { description: string; beadSize?: string }): string {
+  const size = p.beadSize && !/varies/i.test(p.beadSize) ? p.beadSize.replace(/^~\s*/, "") : null;
+  return p.description
+    .replace(/\s*\(approx\. varies\)/gi, size ? ` (approx. ${size})` : "")
+    .replace(/\s*Bead size approx\. varies\./gi, size ? ` Bead size approx. ${size}.` : "")
+    .trim();
+}

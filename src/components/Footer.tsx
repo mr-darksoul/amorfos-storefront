@@ -49,6 +49,7 @@ export default function Footer() {
         </FooterCol>
 
         <FooterCol title="Reach us">
+          <FooterLink href="/track">Track your order</FooterLink>
           <li>
             <a
               href={waLink()}

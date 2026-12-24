@@ -4,6 +4,7 @@ import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import ProductCard from "@/components/ProductCard";
 import ArticleCard from "@/components/ArticleCard";
+import FaqList from "@/components/FaqList";
 import { categoryMeta } from "@/lib/products";
 import { collectionHref } from "@/lib/collections";
 import { mukhiCollections } from "@/lib/mukhiCollections";
@@ -11,7 +12,8 @@ import { buildHomeFaqs } from "@/lib/homeFaqs";
 import { getPublishedArticles } from "@/lib/articles";
 import { getAdminProducts } from "@/lib/adminProducts";
 import { getAllRatingSummaries } from "@/lib/reviews";
-import { site } from "@/lib/site";
+import { inr } from "@/lib/format";
+import { STARTER_IDS } from "@/lib/productOrder";
 import { ShieldIcon, TruckIcon, ReturnIcon, LeafIcon, ArrowIcon } from "@/components/icons";
 import type { Category } from "@/lib/types";
 import { promoFreeShipping } from "@/lib/promo";
@@ -37,11 +39,9 @@ const trust = [
   { Icon: LeafIcon, title: "5,000+ beads delivered", text: "To homes across India since 2018." },
 ];
 
-// Homepage lead products. 5 and 7 Mukhi are what most people start with
-// (by far the most-bought beads historically), so they front the store.
+// Homepage lead products: the beads most people start with (lib/productOrder.ts).
 // Falls back to whatever is live if an id is ever deactivated.
-const HERO_ID = "5-mukhi-nepal";
-const FEATURED_IDS = ["5-mukhi-nepal", "7-mukhi-nepal", "6-mukhi-nepal", "9-mukhi-indonesia"];
+const HERO_ID = STARTER_IDS[0];
 
 const cats: Category[] = ["pendant", "mala", "combination", "loose"];
 const catImage: Record<Category, string> = {
@@ -55,12 +55,11 @@ export default async function Home() {
   const [products, ratings] = await Promise.all([getAdminProducts(), getAllRatingSummaries()]);
   const heroProduct = products.find((p) => p.id === HERO_ID) ?? products[0];
   // Caption is derived from the hero product so it can never drift from the image.
-  const heroSpec = heroProduct.mukhiLabel;
   const heroName =
     heroProduct.mukhi != null
       ? `${heroProduct.mukhi} Mukhi Rudraksha ${heroProduct.categoryLabel}`
       : `Rudraksha ${heroProduct.categoryLabel}`;
-  const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)).filter(
+  const featured = STARTER_IDS.map((id) => products.find((p) => p.id === id)).filter(
     (p): p is (typeof products)[number] => !!p,
   );
   const bestsellers = (featured.length >= 2 ? featured : products).slice(0, 4);
@@ -83,58 +82,61 @@ export default async function Home() {
       {/* ───────────────────────── Hero ───────────────────────── */}
       <section className="grain relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-paper via-paper to-paper-raised" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-12 sm:px-8 md:grid-cols-2 md:gap-6 md:pb-24 md:pt-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-5 pb-12 pt-2 sm:px-8 md:grid-cols-2 md:pb-24 md:pt-16">
           <div className="order-2 md:order-1">
             <Reveal>
               {/* The h1 carries the search phrase; the display line is the brand voice. */}
-              <h1 className="eyebrow mb-6">Original, Lab Certified Rudraksha · Delhi</h1>
+              <h1 className="mb-3 text-sm font-medium text-gold md:mb-5 md:text-base">
+                Original, Lab Certified Rudraksha from Delhi
+              </h1>
             </Reveal>
             <Reveal delay={80}>
-              <p className="display text-5xl sm:text-6xl lg:text-7xl">
+              <p className="display text-[2.75rem] sm:text-6xl lg:text-7xl">
                 The bead that<br />
-                <span className="text-gold-soft italic">steadies</span> you.
+                <span className="text-gold italic">steadies</span> you.
               </p>
             </Reveal>
             <Reveal delay={160}>
-              <p className="mt-7 max-w-md text-base leading-relaxed text-ink-dim">
-                Authentic, Lab Certified Rudraksha — hand-selected from Nepal and
-                Indonesia, finished in silver, strung on red thread. Worn for
-                centuries, on the recommendation of astrologers and pandits.
+              <p className="mt-4 max-w-md text-base leading-relaxed text-ink-dim md:mt-7">
+                Hand-selected from Nepal and Indonesia, finished in silver, strung on
+                red thread.{" "}
+                <span className="max-md:hidden">
+                  Worn for centuries, on the recommendation of astrologers and pandits.
+                </span>
               </p>
             </Reveal>
             <Reveal delay={240}>
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <Link href="/shop" className="btn btn-primary">
-                  Shop the collection <ArrowIcon className="size-4" />
+              <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-9 md:gap-4">
+                <Link href="/shop" className="btn btn-primary whitespace-nowrap max-md:flex-auto max-md:px-4 max-md:tracking-[0.1em]">
+                  Shop all pieces
                 </Link>
-                <Link href="/about" className="btn btn-outline">
-                  Our story
-                </Link>
+                <a href="#mukhi" className="btn btn-outline whitespace-nowrap max-md:flex-auto max-md:px-4 max-md:tracking-[0.1em]">
+                  Find your mukhi
+                </a>
               </div>
             </Reveal>
           </div>
 
           <div className="order-1 md:order-2">
             <Reveal delay={120}>
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-sm">
-                {heroProduct.images[0] && (
-                  <Image
-                    src={heroProduct.images[0]}
-                    alt={heroProduct.name}
-                    fill
-                    priority
-                    sizes="(max-width: 768px) 90vw, 40vw"
-                    className="object-cover"
-                  />
-                )}
-                <div className="absolute inset-0 ring-1 ring-inset ring-line" />
-                <div className="absolute bottom-4 left-4 rounded-sm bg-dark/75 px-4 py-3 backdrop-blur-md">
-                  <p className="text-[0.6rem] uppercase tracking-[0.2em] text-gold-soft">
-                    {heroSpec}
-                  </p>
-                  <p className="font-serif text-lg text-cream">{heroName}</p>
-                </div>
-              </div>
+              <Link href={`/shop/${heroProduct.id}`} className="group mx-auto block w-full max-w-md">
+                <span className="relative block aspect-[6/5] overflow-hidden rounded-sm bg-white ring-1 ring-inset ring-line md:aspect-[4/5]">
+                  {heroProduct.images[0] && (
+                    <Image
+                      src={heroProduct.images[0]}
+                      alt={heroProduct.name}
+                      fill
+                      priority
+                      sizes="(max-width: 768px) 90vw, 40vw"
+                      className="object-contain md:object-cover"
+                    />
+                  )}
+                </span>
+                <span className="mt-2.5 flex items-baseline justify-between gap-4 text-sm text-ink-dim group-hover:text-gold">
+                  <span>{heroName}</span>
+                  <span className="tabular-nums text-ink">{inr(heroProduct.price)}</span>
+                </span>
+              </Link>
             </Reveal>
           </div>
         </div>
@@ -156,7 +158,7 @@ export default async function Home() {
       </section>
 
       {/* ──────────────────────── Bestsellers ──────────────────── */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-28">
         <Reveal className="mb-12 flex items-end justify-between gap-6">
           <div>
             <p className="eyebrow mb-3">Most chosen</p>
@@ -170,13 +172,41 @@ export default async function Home() {
           </Link>
         </Reveal>
 
-        <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-4">
           {bestsellers.map((p, i) => (
             <Reveal key={p.id} delay={i * 80}>
               <ProductCard product={p} ratings={ratings} />
             </Reveal>
           ))}
         </div>
+        <Link href="/shop" className="btn btn-outline mt-8 w-full sm:hidden">
+          See all {products.length} pieces
+        </Link>
+      </section>
+
+      {/* ─────────────────── Shop by Mukhi ──────────────────────── */}
+      <section id="mukhi" className="scroll-mt-20 mx-auto max-w-7xl px-5 pb-14 sm:px-8 md:pb-28">
+        <Reveal className="mb-6 md:mb-8">
+          <h2 className="display text-3xl sm:text-4xl">Shop by mukhi</h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-dim">
+            Mukhi are the natural faces of the bead. Each carries its own ruling deity and planet.
+          </p>
+        </Reveal>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {mukhiCollections.map((c) => (
+            <li key={c.slug}>
+              <Link
+                href={`/collections/${c.slug}`}
+                className="group flex h-full min-h-16 flex-col justify-center rounded-sm border border-line-strong px-4 py-2.5 transition-colors hover:border-gold"
+              >
+                <span className="font-serif text-xl leading-tight text-ink group-hover:text-gold">
+                  {c.label.replace(" Rudraksha", "")}
+                </span>
+                <span className="text-xs leading-snug text-ink-faint">{c.deity}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ──────────────── Editorial: The Rudraksha ─────────────── */}
@@ -216,7 +246,7 @@ export default async function Home() {
       </section>
 
       {/* ─────────────────── Shop by form ──────────────────────── */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-28">
         <Reveal className="mb-12 text-center">
           <p className="eyebrow mb-3">Find your bead</p>
           <h2 className="display text-4xl sm:text-5xl">Shop by form</h2>
@@ -249,28 +279,9 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ─────────────────── Shop by Mukhi ──────────────────────── */}
-      <section className="mx-auto max-w-7xl px-5 pb-4 sm:px-8">
-        <Reveal className="mb-8 text-center">
-          <p className="eyebrow mb-3">Know your bead?</p>
-          <h2 className="display text-3xl sm:text-4xl">Shop by Mukhi</h2>
-        </Reveal>
-        <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-2">
-          {mukhiCollections.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/collections/${c.slug}`}
-              className="rounded-full border border-line px-4 py-2 text-sm text-ink-dim transition-colors hover:border-line-strong hover:text-ink"
-            >
-              {c.label}
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* ──────────────────────── From the Journal ─────────────── */}
       {recentArticles.length > 0 && (
-        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
+        <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-28">
           <Reveal className="mb-12 flex items-end justify-between gap-6">
             <div>
               <p className="eyebrow mb-3">Read</p>
@@ -295,7 +306,7 @@ export default async function Home() {
       )}
 
       {/* ─────────────────── Questions ─────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-24">
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-24">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -311,14 +322,7 @@ export default async function Home() {
               How to identify an original Rudraksha →
             </Link>
           </Reveal>
-          <dl className="divide-y divide-line">
-            {homeFaqs.map((f) => (
-              <div key={f.q} className="py-5 first:pt-0">
-                <dt className="font-serif text-xl text-ink">{f.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-ink-dim">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <FaqList items={homeFaqs} />
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import ShopClient from "@/components/ShopClient";
+import ShopClient, { ShopView } from "@/components/ShopClient";
 import { getAdminProducts } from "@/lib/adminProducts";
 import { getAllRatingSummaries } from "@/lib/reviews";
 
@@ -20,7 +20,8 @@ export default async function ShopPage() {
   ]);
 
   return (
-    <Suspense fallback={<div className="min-h-[60vh]" />}>
+    // The unfiltered shop is the fallback, so the static HTML already carries every product.
+    <Suspense fallback={<ShopView products={products} ratings={ratings} />}>
       <ShopClient products={products} ratings={ratings} />
     </Suspense>
   );

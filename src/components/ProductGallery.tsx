@@ -19,6 +19,14 @@ export default function ProductGallery({
   const [canHover, setCanHover] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  /** Thumbnails and the lightbox also move the phone's swipe track. */
+  const show = (i: number) => {
+    setActive(i);
+    const track = trackRef.current;
+    if (track?.clientWidth) track.scrollTo({ left: i * track.clientWidth });
+  };
 
   useEffect(() => {
     setCanHover(
@@ -41,20 +49,65 @@ export default function ProductGallery({
   return (
     <div className="flex min-w-0 flex-col-reverse gap-4 sm:flex-row">
       {images.length > 1 && (
-        <div className="flex max-w-full gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-none sm:overflow-visible sm:pb-0 sm:flex-col">
+        <div className="flex max-w-full gap-2.5 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-none sm:overflow-visible sm:flex-col">
           {images.map((src, i) => (
             <button
               key={src}
-              onClick={() => setActive(i)}
+              onClick={() => show(i)}
               onMouseEnter={() => setActive(i)}
               className={`relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-sm bg-white sm:size-20 ${
                 active === i ? "ring-2 ring-gold" : "ring-1 ring-line"
               }`}
               aria-label={`View image ${i + 1}`}
+              aria-current={active === i}
             >
               <Image src={src} alt="" fill sizes="80px" className="object-contain" />
             </button>
           ))}
+        </div>
+      )}
+
+      {/* Phones: swipe through the photos, tap to zoom */}
+      {hasImage && (
+        <div className="relative sm:hidden">
+          <div
+            ref={trackRef}
+            role="group"
+            aria-label={`Photos of ${name}`}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const i = Math.round(el.scrollLeft / el.clientWidth);
+              if (i !== active && images[i]) setActive(i);
+            }}
+            className="flex snap-x snap-mandatory overflow-x-auto rounded-sm bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {images.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Zoom photo ${i + 1} of ${images.length}`}
+                className="relative aspect-square w-full shrink-0 snap-center"
+              >
+                <Image
+                  src={src}
+                  alt={i === 0 ? name : ""}
+                  fill
+                  priority={i === 0}
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                  className="object-contain"
+                />
+              </button>
+            ))}
+          </div>
+          {images.length > 1 && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-dark/70 px-2.5 py-1 text-xs tabular-nums text-cream"
+            >
+              {active + 1} / {images.length}
+            </span>
+          )}
         </div>
       )}
 
@@ -74,7 +127,7 @@ export default function ProductGallery({
         onMouseMove={canHover ? handleMove : undefined}
         onMouseLeave={() => setZooming(false)}
         className={`group relative aspect-square min-w-0 flex-1 overflow-hidden rounded-sm bg-white ${
-          hasImage ? "cursor-zoom-in" : ""
+          hasImage ? "cursor-zoom-in max-sm:hidden" : ""
         }`}
       >
         {hasImage ? (
@@ -117,9 +170,10 @@ export default function ProductGallery({
           <div
             role="img"
             aria-label={`${name} — photo coming soon`}
-            className="absolute inset-0 flex items-center justify-center text-5xl text-stone-200 font-serif"
+            className="absolute inset-0 flex items-center justify-center flex-col gap-2 font-serif text-5xl text-ink-faint/50"
           >
             <span aria-hidden>✦</span>
+            <span aria-hidden className="font-sans text-sm text-ink-faint">Photo coming soon</span>
           </div>
         )}
         <div className="absolute inset-0 rounded-sm ring-1 ring-inset ring-black/5" />
@@ -131,7 +185,7 @@ export default function ProductGallery({
         index={active}
         open={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        onIndexChange={setActive}
+        onIndexChange={show}
       />
     </div>
   );

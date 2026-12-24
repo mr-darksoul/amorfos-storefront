@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useRef } from "react";
 import { useCart } from "@/context/CartContext";
+import { useDialog } from "@/lib/useDialog";
 import { inr, displayName } from "@/lib/format";
 import { site } from "@/lib/site";
 import { formatCountdown, useOffer } from "@/context/OfferContext";
@@ -14,6 +16,8 @@ import { CloseIcon, MinusIcon, PlusIcon, ArrowIcon } from "./icons";
 export default function CartDrawer() {
   const { items, isOpen, close, subtotal, setQty, remove, count } = useCart();
   const router = useRouter();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useDialog(isOpen, close, closeRef);
 
   const offer = useOffer();
   const { discount, shipping, total } = offer.totals(subtotal);
@@ -26,7 +30,7 @@ export default function CartDrawer() {
       className={`fixed inset-0 z-[60] transition-opacity duration-300 ${
         isOpen ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
-      aria-hidden={!isOpen}
+      inert={!isOpen}
     >
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
 
@@ -35,15 +39,21 @@ export default function CartDrawer() {
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"
+        aria-modal="true"
         aria-label="Shopping cart"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-5">
+        <div className="flex items-center justify-between border-b border-line px-6 py-3">
           <h2 className="font-serif text-2xl">
             Your Cart{" "}
             <span className="text-base text-ink-faint">({count})</span>
           </h2>
-          <button onClick={close} aria-label="Close cart" className="text-ink-dim hover:text-ink">
+          <button
+            ref={closeRef}
+            onClick={close}
+            aria-label="Close cart"
+            className="-mr-2.5 grid size-11 place-items-center text-ink-dim hover:text-ink"
+          >
             <CloseIcon className="size-6" />
           </button>
         </div>
@@ -98,7 +108,7 @@ export default function CartDrawer() {
                   <Link
                     href={`/shop/${item.id}`}
                     onClick={close}
-                    className="relative size-20 shrink-0 overflow-hidden rounded bg-paper"
+                    className="relative size-20 shrink-0 overflow-hidden rounded-sm bg-white"
                   >
                     {item.product.images[0] ? (
                       <Image
@@ -106,7 +116,7 @@ export default function CartDrawer() {
                         alt={item.product.name}
                         fill
                         sizes="80px"
-                        className="object-cover"
+                        className="object-contain"
                       />
                     ) : (
                       <span className="absolute inset-0 flex items-center justify-center font-serif text-xl text-ink-faint">
@@ -126,7 +136,7 @@ export default function CartDrawer() {
                       </Link>
                       <button
                         onClick={() => remove(item.id)}
-                        className="text-xs text-ink-faint hover:text-ink"
+                        className="-m-2 self-start p-2 text-xs text-ink-faint underline underline-offset-2 hover:text-ink"
                         aria-label={`Remove ${item.product.name}`}
                       >
                         Remove
@@ -135,10 +145,10 @@ export default function CartDrawer() {
                     <p className="text-xs text-ink-faint">{item.product.mukhiLabel}</p>
 
                     <div className="mt-auto flex items-center justify-between pt-3">
-                      <div className="flex items-center gap-3 border border-line rounded-full px-2 py-1">
+                      <div className="flex items-center rounded-full border border-line-strong">
                         <button
                           onClick={() => setQty(item.id, item.qty - 1)}
-                          className="text-ink-dim hover:text-ink"
+                          className="grid size-10 place-items-center text-ink-dim hover:text-ink"
                           aria-label="Decrease quantity"
                         >
                           <MinusIcon className="size-4" />
@@ -146,7 +156,7 @@ export default function CartDrawer() {
                         <span className="w-5 text-center text-sm tabular-nums">{item.qty}</span>
                         <button
                           onClick={() => setQty(item.id, item.qty + 1)}
-                          className="text-ink-dim hover:text-ink"
+                          className="grid size-10 place-items-center text-ink-dim hover:text-ink"
                           aria-label="Increase quantity"
                         >
                           <PlusIcon className="size-4" />

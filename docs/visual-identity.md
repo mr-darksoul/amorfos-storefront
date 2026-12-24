@@ -34,13 +34,13 @@ antique-gold accent, and the rudraksha's own browns. Calm and considered, like
 |---|---|---|
 | Ink | `#221b12` | Primary text (espresso) |
 | Ink Dim | `#5d5340` | Secondary / body-supporting text |
-| Ink Faint | `#8a7d66` | Tertiary, captions, fine print |
+| Ink Faint | `#6f634b` | Tertiary, captions, fine print |
 
 ### Accent & naturals
 | Token | Hex | Use |
 |---|---|---|
-| **Gold** | `#97712f` | **The single accent** — buttons, eyebrows, rules, links |
-| Gold Soft | `#b08a3f` | Brighter gold — emphasis, italic highlight words |
+| **Gold** | `#856122` | **The single accent** — buttons, eyebrows, rules, links |
+| Gold Bright | `#c9a45c` | Gold text on dark chips over photography only |
 | Gold Deep | `#6f521f` | Hover / pressed gold |
 | Rudra Brown | `#7a4326` | The bead's own brown — accents, sparingly |
 
@@ -57,7 +57,7 @@ antique-gold accent, and the rudraksha's own browns. Calm and considered, like
   (no blue, green, purple). Rudra-brown is a natural, used sparingly.
 - **Contrast:** Ink `#221b12` on Paper `#f6f1e7` for body. Gold is for accents and
   large/heavy display type — check contrast before using gold for small body text.
-- **Buttons:** primary = gold fill (`#97712f`) with cream text, hover → gold-deep.
+- **Buttons:** primary = gold fill (`#856122`) with cream text, hover → gold-deep.
   Secondary = transparent with a strong-line border, hover → gold border + gold text.
 - **Selection / highlight:** gold background, cream text.
 
@@ -140,10 +140,10 @@ paper-soft   #e7dcc6
 # Ink
 ink          #221b12
 ink-dim      #5d5340
-ink-faint    #8a7d66
+ink-faint    #6f634b
 # Accent
-gold         #97712f   (primary accent / buttons)
-gold-soft    #b08a3f   (emphasis)
+gold         #856122   (primary accent / buttons)
+gold-bright  #c9a45c   (on dark chips only)
 gold-deep    #6f521f   (hover)
 rudra        #7a4326   (natural brown, sparingly)
 # Lines

@@ -1,49 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Stars from "./Stars";
 import { isMarketplaceReview, type Review, type ReviewSummary } from "@/lib/reviews";
 
-function StarFill({ filled, half }: { filled: boolean; half?: boolean }) {
-  return (
-    <svg viewBox="0 0 20 20" className="size-4 shrink-0" aria-hidden>
-      <defs>
-        {half && (
-          <linearGradient id="half-star">
-            <stop offset="50%" stopColor="var(--color-gold)" />
-            <stop offset="50%" stopColor="var(--color-paper-soft)" />
-          </linearGradient>
-        )}
-      </defs>
-      <path
-        d="M10 1l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.3l-5.2 2.7 1-5.8L1.6 7.1l5.8-.8z"
-        fill={half ? "url(#half-star)" : filled ? "var(--color-gold)" : "var(--color-paper-soft)"}
-        stroke="var(--color-gold)"
-        strokeWidth="0.5"
-      />
-    </svg>
-  );
-}
-
 function StarRow({ rating, size = "sm" }: { rating: number; size?: "sm" | "lg" }) {
-  const sizeClass = size === "lg" ? "size-5" : "size-3.5";
-  return (
-    <span
-      role="img"
-      aria-label={`${rating} out of 5 stars`}
-      className={`flex items-center gap-0.5 ${size === "lg" ? "gap-1" : ""}`}
-    >
-      {[1, 2, 3, 4, 5].map((n) => (
-        <svg key={n} viewBox="0 0 20 20" className={`${sizeClass} shrink-0`} aria-hidden>
-          <path
-            d="M10 1l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.3l-5.2 2.7 1-5.8L1.6 7.1l5.8-.8z"
-            fill={rating >= n ? "var(--color-gold)" : rating >= n - 0.5 ? "var(--color-gold-soft)" : "var(--color-paper-soft)"}
-            stroke="var(--color-gold)"
-            strokeWidth="0.6"
-          />
-        </svg>
-      ))}
-    </span>
-  );
+  return <Stars rating={rating} label={`${rating} out of 5 stars`} size={size === "lg" ? "size-5" : "size-3.5"} />;
 }
 
 function DistBar({ label, count, total }: { label: string; count: number; total: number }) {
