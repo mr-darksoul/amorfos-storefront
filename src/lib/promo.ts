@@ -5,7 +5,9 @@ import { site } from "./site";
  *
  *  1. Free shipping on every order while `enabled`.
  *  2. An extra `discountPct`% off for each visitor who places the order within
- *     `windowMinutes` of first arriving on the site.
+ *     `windowMinutes` of first arriving on the site **and pays online**. Cash on
+ *     delivery orders pay the normal price (lib/cod.ts), so every mention of the
+ *     discount must say it is for online payment.
  *
  * The 11-minute window is REAL, not a decorative countdown: the start time is
  * signed by the server (`lib/offerToken.ts`, cookie `amf_offer`) when the

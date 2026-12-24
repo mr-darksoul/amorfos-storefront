@@ -7,7 +7,9 @@ let tokenCache: { token: string; expiresAt: number } | null = null;
 
 export interface SupabaseOrder {
   id: string;
+  /** Shop-wide order reference: a Razorpay order id, or "COD-…" for cash on delivery. */
   razorpay_order_id: string;
+  payment_method?: "prepaid" | "cod";
   amount: number;
   subtotal: number;
   /** Limited-time offer discount (₹); amount = subtotal − discount + shipping. */
@@ -165,10 +167,13 @@ export async function createShiprocketOrder(
       tax: 0,
       hsn: 711319,
     })),
-    payment_method: "Prepaid",
-    // Shiprocket's sub_total is after discounts; total_discount itemises it.
-    sub_total: subtotal - discount,
-    total_discount: discount,
+    // Shiprocket subtracts total_discount from sub_total itself, so send net
+    // amounts and never total_discount (it took the offer off twice until 2026-12-24).
+    // COD: the courier collects sub_total, so it is exactly what the customer
+    // agreed to pay, shipping included.
+    ...(order.payment_method === "cod"
+      ? { payment_method: "COD", sub_total: order.amount }
+      : { payment_method: "Prepaid", sub_total: subtotal - discount }),
     length: 10,
     breadth: 10,
     height: 5,
@@ -188,6 +193,20 @@ export async function createShiprocketOrder(
     shiprocket_order_id: String(data.order_id),
     shipment_id: String(data.shipment_id),
   };
+}
+
+/** Cancels an order that has not been handed to a courier. */
+export async function cancelShiprocketOrder(shiprocketOrderId: string): Promise<void> {
+  // Shiprocket can answer with an empty body here, so don't go through sr().
+  const token = await getToken();
+  const res = await fetch(`${BASE_URL}/orders/cancel`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ids: [Number(shiprocketOrderId)] }),
+  });
+  if (!res.ok) {
+    throw new Error(`Shiprocket /orders/cancel (${res.status}): ${await res.text()}`);
+  }
 }
 
 // ── AWB + pickup + label ───────────────────────────────────────────────────

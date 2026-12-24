@@ -22,6 +22,7 @@ export default async function AdminOrdersPage() {
   const configured = isSupabaseConfigured();
 
   const paid = orders.filter((o) => o.status === "paid");
+  const toConfirm = orders.filter((o) => o.status === "cod_pending").length;
   const revenue = paid.reduce((sum, o) => sum + o.amount, 0);
 
   return (
@@ -53,9 +54,10 @@ export default async function AdminOrdersPage() {
       )}
 
       {configured && orders.length > 0 && (
-        <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatCard label="Total orders" value={String(orders.length)} />
           <StatCard label="Paid orders" value={String(paid.length)} />
+          <StatCard label="COD to confirm" value={String(toConfirm)} />
           <StatCard
             label="Revenue"
             value={`₹${revenue.toLocaleString("en-IN")}`}

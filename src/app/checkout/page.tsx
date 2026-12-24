@@ -12,15 +12,12 @@ import { validateCustomer, digitsOnly } from "@/lib/validateCustomer";
 import { ArrowIcon } from "@/components/icons";
 import { formatCountdown, useOffer } from "@/context/OfferContext";
 import { promoFreeShipping } from "@/lib/promo";
+import { COD, codAllowed, codRangeText } from "@/lib/cod";
 
 export default function CheckoutPage() {
   const { items, subtotal } = useCart();
   const router = useRouter();
   const { checkout, loading, error } = useCheckout();
-
-  // Shown totals follow the live offer window; the server re-prices on Pay.
-  const offer = useOffer();
-  const { discount, shipping, total } = offer.totals(subtotal);
 
   const [form, setForm] = useState({
     name: "",
@@ -31,6 +28,19 @@ export default function CheckoutPage() {
     state: "",
     pincode: "",
   });
+
+  const codOk = codAllowed(subtotal);
+  const [wantsCod, setWantsCod] = useState(false);
+  // The cart can change while this page is open, so never trust the click alone.
+  const payingCod = wantsCod && codOk;
+
+  // Shown totals follow the live offer window; the server re-prices on Pay.
+  // The offer discount is for online payment only.
+  const offer = useOffer();
+  const online = offer.totals(subtotal);
+  const discount = payingCod ? 0 : online.discount;
+  const { shipping } = online;
+  const total = subtotal - discount + shipping;
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
@@ -61,15 +71,18 @@ export default function CheckoutPage() {
       pincode: true,
     });
     if (!isValid) return;
-    await checkout({
-      name: form.name.trim(),
-      phone: digitsOnly(form.phone),
-      email: form.email.trim(),
-      address: form.address.trim(),
-      city: form.city.trim(),
-      state: form.state.trim(),
-      pincode: form.pincode.trim(),
-    });
+    await checkout(
+      {
+        name: form.name.trim(),
+        phone: digitsOnly(form.phone),
+        email: form.email.trim(),
+        address: form.address.trim(),
+        city: form.city.trim(),
+        state: form.state.trim(),
+        pincode: form.pincode.trim(),
+      },
+      payingCod ? { expectedTotal: total } : undefined,
+    );
   }
 
   if (items.length === 0) {
@@ -176,13 +189,44 @@ export default function CheckoutPage() {
             </div>
           </section>
 
+          {COD.enabled && (
+            <fieldset>
+              <legend className="font-serif text-xl text-ink mb-4">Payment</legend>
+              <div className="space-y-3">
+                <PaymentOption
+                  checked={!payingCod}
+                  onSelect={() => setWantsCod(false)}
+                  title="Pay online"
+                  note={
+                    online.discount > 0
+                      ? `UPI, cards or netbanking. Includes ${inr(online.discount)} off (${offer.discountPct}% offer).`
+                      : "UPI, cards or netbanking, secured by Razorpay"
+                  }
+                />
+                <PaymentOption
+                  checked={payingCod}
+                  onSelect={() => setWantsCod(true)}
+                  disabled={!codOk}
+                  title="Cash on delivery"
+                  note={
+                    codOk
+                      ? `We confirm your order on WhatsApp before it ships.${
+                          online.discount > 0 ? ` The ${offer.discountPct}% offer is for online payment only.` : ""
+                        }`
+                      : `Available on orders of ${codRangeText}`
+                  }
+                />
+              </div>
+            </fieldset>
+          )}
+
           {error && (
             <div className="rounded border border-rudra/30 bg-rudra/10 px-4 py-3 text-sm text-rudra">
               <p>{error}</p>
               <p className="mt-1.5 text-xs">
                 Need help?{" "}
                 <a
-                  href={waLink("Hi Amorfos, I had trouble paying for my order.")}
+                  href={waLink("Hi Amorfos, I had trouble placing my order.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline"
@@ -203,14 +247,24 @@ export default function CheckoutPage() {
             disabled={loading}
             className="btn btn-primary w-full text-base py-4"
           >
-            {loading ? "Opening payment…" : `Pay ${inr(total)}`}
+            {payingCod
+              ? loading
+                ? "Placing your order…"
+                : `Place order · ${inr(total)}`
+              : loading
+                ? "Opening payment…"
+                : `Pay ${inr(total)}`}
             {!loading && <ArrowIcon className="size-5" />}
           </button>
           <p className="text-center text-xs text-ink-faint">
-            Secure checkout via Razorpay · UPI · Cards · Netbanking
+            {payingCod
+              ? "Nothing to pay now. Keep the amount ready in cash for the courier."
+              : "Secure checkout via Razorpay · UPI · Cards · Netbanking"}
           </p>
           <p className="text-center text-xs text-ink-faint">
-            Ships within 1–2 days · arrives in 3–7 days
+            {payingCod
+              ? "Ships within 1–2 days of confirming · arrives in 3–7 days"
+              : "Ships within 1–2 days · arrives in 3–7 days"}
           </p>
         </form>
 
@@ -285,6 +339,41 @@ export default function CheckoutPage() {
         </aside>
       </div>
     </main>
+  );
+}
+
+function PaymentOption({
+  checked,
+  onSelect,
+  disabled,
+  title,
+  note,
+}: {
+  checked: boolean;
+  onSelect: () => void;
+  disabled?: boolean;
+  title: string;
+  note: string;
+}) {
+  return (
+    <label
+      className={`flex items-start gap-3 rounded border px-4 py-3.5 ${
+        checked ? "border-gold bg-paper-raised" : "border-line"
+      } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+    >
+      <input
+        type="radio"
+        name="payment-method"
+        checked={checked}
+        onChange={onSelect}
+        disabled={disabled}
+        className="mt-1 accent-gold"
+      />
+      <span>
+        <span className="block text-sm text-ink">{title}</span>
+        <span className="mt-0.5 block text-xs text-ink-faint">{note}</span>
+      </span>
+    </label>
   );
 }
 

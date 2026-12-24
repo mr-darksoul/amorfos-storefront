@@ -39,7 +39,7 @@ export default function Header() {
       <div className="bg-paper-raised text-center text-[0.68rem] tracking-[0.25em] uppercase text-gold-soft/90 py-2 px-4 border-b border-line">
         {offer.open ? (
           <>
-            {shippingHeadline} · <span className="text-gold">Extra {offer.discountPct}% off</span> if you order in{" "}
+            {shippingHeadline} · <span className="text-gold">Extra {offer.discountPct}% off</span> if you pay online in{" "}
             <span className="tabular-nums text-ink">{formatCountdown(offer.secondsLeft)}</span>
           </>
         ) : (

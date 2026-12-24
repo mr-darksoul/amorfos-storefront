@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { inr } from "@/lib/format";
 import { downloadInvoice } from "@/lib/invoice";
+import { codConfirmLink, isShippable } from "@/lib/cod";
 
 interface OrderItem {
   id: string;
@@ -29,7 +31,9 @@ export interface Order {
   subtotal: number;
   discount?: number;
   shipping: number;
-  status: "pending" | "paid" | "failed";
+  status: "pending" | "paid" | "failed" | "cod_pending" | "cod_confirmed" | "cancelled";
+  payment_method?: "prepaid" | "cod";
+  cod_confirmed_at?: string | null;
   customer: Customer;
   items: OrderItem[];
   created_at: string;
@@ -46,12 +50,18 @@ const STATUS_LABEL: Record<Order["status"], string> = {
   pending: "Pending",
   paid: "Paid",
   failed: "Failed",
+  cod_pending: "COD · confirm",
+  cod_confirmed: "COD · confirmed",
+  cancelled: "Cancelled",
 };
 
 const STATUS_CLASS: Record<Order["status"], string> = {
   pending: "bg-gold/15 text-gold",
   paid: "bg-green-700/20 text-green-600",
   failed: "bg-rudra/15 text-rudra",
+  cod_pending: "bg-rudra/15 text-rudra",
+  cod_confirmed: "bg-blue-700/15 text-blue-600",
+  cancelled: "bg-paper-soft text-ink-faint",
 };
 
 const FULFILLMENT_LABEL: Record<string, string> = {
@@ -183,7 +193,7 @@ export default function AdminOrdersClient({ orders }: { orders: Order[] }) {
                       >
                         {STATUS_LABEL[o.status]}
                       </span>
-                      {o.status === "paid" && (
+                      {(isShippable(o.status) || fulfillment === "returned") && (
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[0.65rem] uppercase tracking-wide w-fit ${FULFILLMENT_CLASS[fulfillment] || FULFILLMENT_CLASS.unfulfilled}`}
                         >
@@ -228,7 +238,10 @@ export default function AdminOrdersClient({ orders }: { orders: Order[] }) {
                               Paid {new Date(o.paid_at).toLocaleString("en-IN")}
                             </p>
                           )}
-                          {o.status === "paid" && (
+                          {o.payment_method === "cod" && (
+                            <CodActions order={o} hasAwb={!!awb} />
+                          )}
+                          {isShippable(o.status) && (
                             <button
                               type="button"
                               onClick={(e) => {
@@ -266,7 +279,7 @@ export default function AdminOrdersClient({ orders }: { orders: Order[] }) {
                             <span className="tabular-nums">{inr(o.amount)}</span>
                           </div>
                         </div>
-                        {o.status === "paid" && (
+                        {isShippable(o.status) && (
                           <div>
                             <p className="eyebrow mb-2">Fulfillment</p>
                             {!shipmentId && !srOrderId && (
@@ -343,6 +356,91 @@ export default function AdminOrdersClient({ orders }: { orders: Order[] }) {
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+type CodAction = "confirm" | "cancel" | "delivered" | "refused";
+
+const COD_WARNING: Record<CodAction, string> = {
+  confirm: "Has the customer confirmed? This emails them and books the order in Shiprocket.",
+  cancel: "Cancel this order? The customer is not told automatically.",
+  delivered: "Mark as delivered and cash collected? It will count as revenue.",
+  refused: "Mark as refused / returned? This phone number won't be able to use COD again.",
+};
+
+/** What to do next with a cash-on-delivery order. */
+function CodActions({ order, hasAwb }: { order: Order; hasAwb: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<CodAction | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(action: CodAction) {
+    if (!window.confirm(COD_WARNING[action])) return;
+    setBusy(action);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}/cod`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Failed");
+      else router.refresh();
+    } catch {
+      setError("Network error. Refresh the page to see where the order stands.");
+    }
+    setBusy(null);
+  }
+
+  const button = (action: CodAction, label: string, primary = false) => (
+    <button
+      type="button"
+      disabled={busy !== null}
+      onClick={() => run(action)}
+      className={`btn ${primary ? "btn-primary" : "btn-outline"} px-3 py-1.5 text-xs disabled:opacity-50`}
+    >
+      {busy === action ? "Working…" : label}
+    </button>
+  );
+
+  const waitingHours = Math.floor((Date.now() - new Date(order.created_at).getTime()) / 3_600_000);
+  const canCancel = !hasAwb || order.fulfillment_status === "cancelled";
+
+  return (
+    <div className="mt-2 space-y-2">
+      {order.status === "cod_pending" && (
+        <>
+          <p className="text-xs text-ink-dim">
+            Waiting {waitingHours < 1 ? "less than an hour" : `${waitingHours} h`} for confirmation.
+            {waitingHours >= 48 && " No reply in 48 hours: cancel it."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={codConfirmLink(order)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline px-3 py-1.5 text-xs"
+            >
+              Message on WhatsApp
+            </a>
+            {button("confirm", "Confirm order", true)}
+            {button("cancel", "Cancel")}
+          </div>
+        </>
+      )}
+      {order.status === "cod_confirmed" && (
+        <>
+          <p className="text-xs text-ink-dim">Courier collects {inr(order.amount)} in cash.</p>
+          <div className="flex flex-wrap gap-2">
+            {button("delivered", "Delivered, cash collected")}
+            {button("refused", "Refused / returned")}
+            {canCancel && button("cancel", "Cancel")}
+          </div>
+        </>
+      )}
+      {error && <p className="text-xs text-rudra">{error}</p>}
     </div>
   );
 }

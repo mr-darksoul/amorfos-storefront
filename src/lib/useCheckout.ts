@@ -31,7 +31,11 @@ export function useCheckout() {
   const [error, setError] = useState<string | null>(null);
 
   const checkout = useCallback(
-    async (customer: CustomerInfo) => {
+    async (
+      customer: CustomerInfo,
+      /** Set for cash on delivery: the total shown to the shopper. */
+      cod?: { expectedTotal: number },
+    ) => {
       setError(null);
       if (items.length === 0) return;
       setLoading(true);
@@ -54,10 +58,18 @@ export function useCheckout() {
           body: JSON.stringify({
             items: items.map((i) => ({ id: i.id, qty: i.qty })),
             customer,
+            ...(cod ? { paymentMethod: "cod", expectedTotal: cod.expectedTotal } : {}),
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not start checkout.");
+
+        if (cod) {
+          // Leave `loading` on: the button must stay locked until we navigate.
+          router.push(`/thank-you?cod=${data.codOrderId}`);
+          clear();
+          return;
+        }
 
         const ok = await loadScript("https://checkout.razorpay.com/v1/checkout.js");
         if (!ok || !window.Razorpay) {

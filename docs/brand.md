@@ -337,7 +337,8 @@ by human review. Apply them to **every** channel.
 
 ### Don't over-promise logistics or returns
 - ✅ State the real policy: free shipping above ₹999, flat ₹79 below; 7-day returns
-  on **unused, sealed** products; prepaid only (no COD currently).
+  on **unused, sealed** products; pay online, or cash on delivery on ₹499–3,000 orders,
+  confirmed on WhatsApp before dispatch (`src/lib/cod.ts`).
 - 🚫 "free returns on everything", "next-day delivery anywhere", "lifetime guarantee".
 
 ### Topics to avoid / handle with care

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { COD, codRangeText } from "@/lib/cod";
 
 export const metadata: Metadata = {
   title: "Shipping, Returns & Authenticity",
@@ -18,13 +19,26 @@ const sections = [
       "You'll receive tracking as soon as your order ships. For anything urgent, message us on WhatsApp.",
     ],
   },
+  ...(COD.enabled
+    ? [
+        {
+          id: "cash-on-delivery",
+          title: "Cash on Delivery",
+          body: [
+            `Cash on delivery is available on orders of ${codRangeText}, with no COD fee. Limited-time discounts are for online payment only.`,
+            "We confirm every cash on delivery order on WhatsApp before it ships, so please confirm soon after ordering. Orders we can't confirm within 48 hours are cancelled.",
+            "You can cancel free of charge any time before dispatch. We accept one cash on delivery order at a time, and may ask for online payment if an earlier parcel was refused.",
+          ],
+        },
+      ]
+    : []),
   {
     id: "returns",
     title: "7-Day Returns",
     body: [
       "We accept returns within 7 days of delivery on unused products in their original, sealed packaging.",
       "Because each bead is a consecrated, personal item, products that have been worn, used in puja, or whose seal is broken cannot be returned for hygiene and authenticity reasons.",
-      "To start a return, message us on WhatsApp with your order details. Refunds are issued to the original payment method once we receive and inspect the item.",
+      "To start a return, message us on WhatsApp with your order details. Refunds are issued to the original payment method once we receive and inspect the item. For cash on delivery orders, we refund by UPI or bank transfer.",
     ],
   },
   {

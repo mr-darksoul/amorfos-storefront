@@ -10,6 +10,7 @@ import ProductGallery from "@/components/ProductGallery";
 import ProductPurchase from "@/components/ProductPurchase";
 import OfferPriceNote from "@/components/OfferPriceNote";
 import { promoFreeShipping, shippingFor, SHIPPING_FLAT } from "@/lib/promo";
+import { COD, codRangeText } from "@/lib/cod";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import { ShieldIcon, TruckIcon, ReturnIcon, CheckIcon } from "@/components/icons";
@@ -115,7 +116,7 @@ function productFaqs(p: Product, mukhiLabel?: string): { q: string; a: string }[
   faqs.push(
     {
       q: "How long does delivery take?",
-      a: `Orders ship within 1–2 days and arrive in 3–7 days across India. ${promoFreeShipping ? "Shipping is free on every order during our current offer." : `Shipping is free above ₹${site.freeShippingThreshold}, otherwise a flat ₹${SHIPPING_FLAT}.`} Payment is prepaid by UPI, card or netbanking.`,
+      a: `Orders ship within 1–2 days and arrive in 3–7 days across India. ${promoFreeShipping ? "Shipping is free on every order during our current offer." : `Shipping is free above ₹${site.freeShippingThreshold}, otherwise a flat ₹${SHIPPING_FLAT}.`} Pay online by UPI, card or netbanking${COD.enabled ? `, or by cash on delivery on orders of ${codRangeText}` : ""}.`,
     },
     {
       q: "Can I return it?",

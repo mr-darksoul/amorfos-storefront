@@ -2,6 +2,7 @@ import path from "node:path";
 import nodemailer, { type SendMailOptions, type Transporter } from "nodemailer";
 import { site, waLink } from "@/lib/site";
 import type { SupabaseOrder } from "@/lib/shiprocket";
+import { codConfirmLink } from "@/lib/cod";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -144,8 +145,11 @@ export async function sendOrderConfirmationEmail(order: SupabaseOrder, reviewUrl
 
   const body = `
     <p style="margin:0 0 16px;color:#5c4a2a;font-size:14px;line-height:1.7;">
-      Hi ${greetingName(order)}, your order has been received and payment confirmed.
-      We'll update you once it ships.
+      ${order.payment_method === "cod"
+        ? `Hi ${greetingName(order)}, your cash on delivery order is confirmed.
+      Please keep <strong style="color:#221b12;">${inrFormat(order.amount)}</strong> ready in cash for the courier. We'll update you once it ships.`
+        : `Hi ${greetingName(order)}, your order has been received and payment confirmed.
+      We'll update you once it ships.`}
     </p>
     <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #d4c9b0;border-bottom:1px solid #d4c9b0;margin:16px 0;">
       ${orderItemsHtml(order)}
@@ -182,6 +186,55 @@ export async function sendOrderConfirmationEmail(order: SupabaseOrder, reviewUrl
     `Your ${site.name} order is confirmed`,
     baseEmailHtml("Order confirmed", body),
   );
+}
+
+/** Sent when a COD order is placed: nothing ships until it is confirmed. */
+export async function sendCodPlacedEmail(order: SupabaseOrder): Promise<void> {
+  if (!order.customer.email) return;
+
+  const confirmLink = escapeHtml(
+    waLink(
+      `Hi ${site.name}, I confirm my cash on delivery order ${order.razorpay_order_id} for ${inrFormat(order.amount)}.`,
+    ),
+  );
+  const body = `
+    <p style="margin:0 0 16px;color:#5c4a2a;font-size:14px;line-height:1.7;">
+      Hi ${greetingName(order)}, we've received your cash on delivery order
+      <strong style="color:#221b12;">${escapeHtml(order.razorpay_order_id)}</strong>.
+      Please confirm it on WhatsApp so we can ship it.
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #d4c9b0;border-bottom:1px solid #d4c9b0;margin:16px 0;">
+      ${orderItemsHtml(order)}
+      <tr>
+        <td style="padding:8px 0;color:#221b12;font-size:15px;">To pay on delivery</td>
+        <td style="padding:8px 0;color:#221b12;font-size:15px;text-align:right;">${inrFormat(order.amount)}</td>
+      </tr>
+    </table>
+    <p style="margin:20px 0;">
+      <a href="${confirmLink}" style="display:inline-block;background:#97712f;color:#f6f1e7;font-size:13px;padding:11px 26px;border-radius:2px;text-decoration:none;letter-spacing:0.08em;">
+        Confirm on WhatsApp
+      </a>
+    </p>
+    <p style="margin:0;color:#8a7355;font-size:12px;line-height:1.6;">
+      Didn&rsquo;t place this order? You can ignore this email. Unconfirmed orders are not shipped.
+    </p>`;
+
+  await sendEmail(
+    order.customer.email,
+    `Please confirm your ${site.name} order`,
+    baseEmailHtml("Confirm your order", body),
+  );
+}
+
+/** Tells care@ that a COD order is waiting for its WhatsApp confirmation. */
+export async function sendCodToConfirmAlert(order: SupabaseOrder): Promise<void> {
+  const c = order.customer;
+  await sendOpsAlertEmail(`COD order to confirm: ${inrFormat(order.amount)}`, [
+    `<strong>${escapeHtml(order.razorpay_order_id)}</strong> · ${escapeHtml(c.name ?? "—")} · ${escapeHtml(c.phone ?? "—")}`,
+    order.items.map((i) => `${escapeHtml(i.qty)}× ${escapeHtml(i.name)}`).join("<br>"),
+    escapeHtml([c.address, c.city, c.state, c.pincode].filter(Boolean).join(", ")),
+    `<a href="${escapeHtml(codConfirmLink(order))}" style="color:#97712f;">Message the customer on WhatsApp</a>, then press Confirm or Cancel in <a href="${site.url}/admin/orders" style="color:#97712f;">/admin/orders</a>. Nothing ships until you confirm.`,
+  ]);
 }
 
 export async function sendShippingUpdateEmail(

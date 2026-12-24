@@ -6,11 +6,12 @@ import { useCart } from "@/context/CartContext";
 import { trackViewContent } from "@/lib/analytics";
 import { inr } from "@/lib/format";
 import { waLink } from "@/lib/site";
+import { codAllowed } from "@/lib/cod";
 import type { Product } from "@/lib/types";
 import { MinusIcon, PlusIcon, CheckIcon } from "./icons";
 
 export default function ProductPurchase({ product }: { product: Product }) {
-  const { add } = useCart();
+  const { add, close } = useCart();
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -63,6 +64,7 @@ export default function ProductPurchase({ product }: { product: Product }) {
 
   const handleBuyNow = () => {
     add(product.id, qty);
+    close(); // add() opens the cart drawer, which would cover the checkout page
     router.push("/checkout");
   };
 
@@ -132,7 +134,7 @@ export default function ProductPurchase({ product }: { product: Product }) {
       </button>
 
       <p className="mt-4 text-center text-[0.7rem] tracking-wide text-ink-faint">
-        Secure checkout · UPI · Cards · Netbanking
+        Secure checkout · UPI · Cards · Netbanking{codAllowed(product.price * qty) && " · Cash on delivery"}
       </p>
 
       {/* Sticky purchase bar — phones only, shown while the buttons above are off screen. */}

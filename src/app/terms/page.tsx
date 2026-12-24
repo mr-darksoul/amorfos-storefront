@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { COD, codRangeText } from "@/lib/cod";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-const lastUpdated = "25 June 2025";
+const lastUpdated = "24 December 2026";
 
 export default function TermsPage() {
   return (
@@ -58,9 +59,10 @@ export default function TermsPage() {
             </p>
             <p>
               An order is accepted and a contract formed when payment is successfully
-              processed and you receive an order confirmation. We reserve the right to cancel
+              processed and you receive an order confirmation or, for cash on delivery, when we
+              confirm your order. We reserve the right to cancel
               an order if the product is out of stock or if we detect a pricing error; in
-              such cases a full refund will be issued.
+              such cases any amount you have paid will be refunded in full.
             </p>
           </div>
         </section>
@@ -73,6 +75,15 @@ export default function TermsPage() {
               We accept UPI, credit/debit cards, net banking and other methods available
               through Razorpay. We do not store your payment card details.
             </p>
+            {COD.enabled && (
+              <p>
+                Cash on delivery is available on orders of {codRangeText}. We confirm each such
+                order on WhatsApp before dispatch and may cancel it if we cannot reach you within
+                48 hours. You may cancel free of charge before dispatch. The full amount is payable
+                to the courier on delivery. We may decline cash on delivery where an earlier parcel
+                was refused.
+              </p>
+            )}
           </div>
         </section>
 
@@ -107,7 +118,8 @@ export default function TermsPage() {
             <p>
               To initiate a return, message us on WhatsApp ({site.whatsappDisplay}) with your
               order details. Once we receive and inspect the returned item, a refund will
-              be issued to your original payment method within 5–7 business days.
+              be issued to your original payment method within 5–7 business days. For cash on
+              delivery orders, we refund by UPI or bank transfer.
             </p>
             <p>Return shipping is at the buyer&apos;s expense.</p>
           </div>

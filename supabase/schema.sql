@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS orders (
   amount               integer     NOT NULL,   -- INR (total charged)
   subtotal             integer     NOT NULL,
   shipping             integer     NOT NULL DEFAULT 0,
-  status               text        NOT NULL DEFAULT 'pending',  -- pending | paid | failed
+  status               text        NOT NULL DEFAULT 'pending',  -- pending | paid | failed | cod_pending | cod_confirmed | cancelled
   customer             jsonb       NOT NULL DEFAULT '{}',
   items                jsonb       NOT NULL DEFAULT '[]',
   created_at           timestamptz NOT NULL DEFAULT now(),
@@ -43,6 +43,14 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS fulfillment_status      text NOT NUL
 -- fulfillment_status: unfulfilled | synced | processing | shipped | out_for_delivery | delivered | failed
 
 CREATE INDEX IF NOT EXISTS orders_awb_idx ON orders (shiprocket_awb);
+
+-- ── Cash on delivery (migration 014) ──────────────────────────────────────
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT 'prepaid'
+  CHECK (payment_method IN ('prepaid', 'cod'));
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS cod_confirmed_at timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS orders_one_open_cod_per_phone
+  ON orders ((customer->>'phone'))
+  WHERE payment_method = 'cod' AND status IN ('cod_pending', 'cod_confirmed');
 
 -- ── Row Level Security + inventory (migration 002) ─────────────────────────
 -- See supabase/migrations/002_rls_and_stock.sql for the rationale. Included

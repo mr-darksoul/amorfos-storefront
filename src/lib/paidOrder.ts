@@ -88,13 +88,15 @@ export async function markOrderPaid(
 }
 
 /**
- * Everything that happens after an order becomes paid: Meta purchase event,
- * stock, review link, confirmation email/WhatsApp and Shiprocket booking.
- * Call it only after `markOrderPaid` returned "transitioned", inside `after()`.
+ * Everything that happens once an order is firm: Meta purchase event, stock,
+ * review link, confirmation email/WhatsApp and Shiprocket booking.
+ * Prepaid: call it only after `markOrderPaid` returned "transitioned", inside
+ * `after()`. Cash on delivery: called once, when the order is confirmed in
+ * /admin/orders, with the order's own id as `eventId` (there is no payment id).
  */
 export async function runPostPaymentWork(
   razorpayOrderId: string,
-  razorpayPaymentId: string,
+  eventId: string,
   liveContext?: ClientContext,
 ): Promise<void> {
   try {
@@ -105,6 +107,7 @@ export async function runPostPaymentWork(
       .single();
 
     if (!order) return;
+    const kind = order.payment_method === "cod" ? "a confirmed COD order" : "paid";
 
     const ctx: ClientContext = {
       ...((order.client_context as ClientContext | null) ?? {}),
@@ -115,7 +118,7 @@ export async function runPostPaymentWork(
 
     // De-duplicated against the browser pixel on /thank-you via event_id.
     await sendMetaPurchaseEvent({
-      eventId: razorpayPaymentId,
+      eventId,
       value: order.amount,
       currency: "INR",
       email: order.customer?.email,
@@ -203,7 +206,7 @@ export async function runPostPaymentWork(
       // Logs only last a short while, so also alert care@ (best effort: if SMTP
       // itself is down this fails too, and the error log above is all we get).
       await sendOpsAlertEmail("Order confirmation email failed", [
-        `Order <strong>${escapeHtml(razorpayOrderId)}</strong> is paid, but the confirmation email to ${escapeHtml(order.customer?.email ?? "—")} did not send.`,
+        `Order <strong>${escapeHtml(razorpayOrderId)}</strong> is ${kind}, but the confirmation email to ${escapeHtml(order.customer?.email ?? "—")} did not send.`,
         `Customer: ${escapeHtml(order.customer?.name ?? "—")} · ${escapeHtml(order.customer?.phone ?? "—")}`,
         `Let them know their order is confirmed (WhatsApp or a reply from care@).`,
         `Error: ${escapeHtml(reason instanceof Error ? reason.message : String(reason))}`,
@@ -232,8 +235,8 @@ export async function runPostPaymentWork(
         .from("orders")
         .update({ fulfillment_status: "failed" })
         .eq("id", order.id);
-      await sendOpsAlertEmail("Shiprocket sync failed for a paid order", [
-        `Order <strong>${escapeHtml(razorpayOrderId)}</strong> (payment ${escapeHtml(razorpayPaymentId)}) is paid but did not sync to Shiprocket.`,
+      await sendOpsAlertEmail("Shiprocket sync failed for an order", [
+        `Order <strong>${escapeHtml(razorpayOrderId)}</strong> (ref ${escapeHtml(eventId)}) is ${kind} but did not sync to Shiprocket.`,
         `Customer: ${escapeHtml(order.customer?.name ?? "—")} · ${escapeHtml(order.customer?.phone ?? "—")}`,
         `Use the <strong>Retry sync</strong> button in /admin/orders, or create the order in Shiprocket manually.`,
         `Error: ${escapeHtml(syncErr instanceof Error ? syncErr.message : String(syncErr))}`,

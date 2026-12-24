@@ -88,10 +88,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  await supabase()
+  // A COD order becomes paid (and counts as revenue) when it is delivered, and
+  // is closed when it comes back.
+  const codOpen = order.payment_method === "cod" && order.status === "cod_confirmed";
+  const { error: updateErr } = await supabase()
     .from("orders")
-    .update({ fulfillment_status: fulfillmentStatus })
+    .update({
+      fulfillment_status: fulfillmentStatus,
+      ...(codOpen && fulfillmentStatus === "delivered"
+        ? { status: "paid", paid_at: new Date().toISOString() }
+        : {}),
+      ...(codOpen && fulfillmentStatus === "returned" ? { status: "cancelled" } : {}),
+    })
     .eq("id", order.id);
+  if (updateErr) {
+    console.error(`[delivery-status] update FAILED for ${order.id} (${fulfillmentStatus}):`, updateErr);
+  }
 
   if (!NOTIFY.has(fulfillmentStatus)) {
     console.warn(`[delivery-status] order ${order.id} → ${fulfillmentStatus} (${currentStatus})`);

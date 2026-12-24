@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import Razorpay from "razorpay";
 import { getAdminProducts } from "@/lib/adminProducts";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -7,6 +7,9 @@ import { validateCustomer, digitsOnly } from "@/lib/validateCustomer";
 import { clientContextFromRequest } from "@/lib/paidOrder";
 import { rateLimitGlobal, clientIp } from "@/lib/ratelimit";
 import { discountFor, shippingFor } from "@/lib/promo";
+import { COD, codAllowed, codRangeText } from "@/lib/cod";
+import { placeCodOrder } from "@/lib/codOrder";
+import { sendCodPlacedEmail, sendCodToConfirmAlert } from "@/lib/notify";
 import { offerCookieFrom, offerWindowOpen, readOfferStart } from "@/lib/offerToken";
 
 export const runtime = "nodejs";
@@ -52,7 +55,13 @@ export async function POST(req: Request) {
     );
   }
 
-  let body: { items?: IncomingLine[]; customer?: CustomerInfo };
+  let body: {
+    items?: IncomingLine[];
+    customer?: CustomerInfo;
+    paymentMethod?: "online" | "cod";
+    /** COD only: the total the shopper saw, so the door price is never a surprise. */
+    expectedTotal?: number;
+  };
   try {
     body = await req.json();
   } catch {
@@ -128,11 +137,69 @@ export async function POST(req: Request) {
   }
 
   // Limited-time offer (lib/promo.ts): free shipping while it runs, plus the
-  // discount only if this visitor's signed 11-minute window is still open.
+  // discount only when paying online while this visitor's signed 11-minute
+  // window is still open. Cash on delivery is always the normal price.
   const offerOpen = offerWindowOpen(readOfferStart(offerCookieFrom(req)));
-  const discount = discountFor(subtotal, offerOpen);
+  const discount = discountFor(subtotal, offerOpen && body.paymentMethod !== "cod");
   const shipping = shippingFor(subtotal);
   const amount = subtotal - discount + shipping;
+
+  if (body.paymentMethod === "cod") {
+    if (!codAllowed(subtotal)) {
+      return NextResponse.json(
+        {
+          error: COD.enabled
+            ? `Cash on delivery is available on orders of ${codRangeText}. Please pay online for this order.`
+            : "Cash on delivery isn't available right now. Please pay online.",
+        },
+        { status: 400 },
+      );
+    }
+    if (!isSupabaseConfigured()) {
+      return NextResponse.json({ error: "Cash on delivery isn't available right now." }, { status: 503 });
+    }
+    // Online, Razorpay shows the final amount before paying. COD has no such
+    // step, so stop if it is more than the total the shopper was shown.
+    if (typeof body.expectedTotal !== "number" || amount > body.expectedTotal) {
+      return NextResponse.json(
+        { error: `Your total is now ₹${amount.toLocaleString("en-IN")}. Please check it and place the order again.` },
+        { status: 409 },
+      );
+    }
+    const codLimit = await rateLimitGlobal(`cod-order:${clientIp(req)}`, 5, 60 * 60 * 1000);
+    if (!codLimit.ok) {
+      return NextResponse.json(
+        { error: "Too many cash on delivery orders from this connection. Please pay online or message us on WhatsApp." },
+        { status: 429, headers: { "Retry-After": String(codLimit.retryAfter) } },
+      );
+    }
+
+    const placed = await placeCodOrder({
+      amount,
+      subtotal,
+      discount,
+      shipping,
+      customer,
+      items: orderItems,
+      clientContext: clientContextFromRequest(req),
+    });
+    if (!placed.ok) {
+      return NextResponse.json({ error: placed.error }, { status: placed.status });
+    }
+    const { order } = placed;
+    after(async () => {
+      const results = await Promise.allSettled([
+        sendCodPlacedEmail(order),
+        sendCodToConfirmAlert(order),
+      ]);
+      results.forEach((r, i) => {
+        if (r.status === "rejected") {
+          console.error(`[cod] ${i === 0 ? "customer email" : "care@ alert"} FAILED for ${order.id}:`, r.reason);
+        }
+      });
+    });
+    return NextResponse.json({ codOrderId: order.id });
+  }
 
   try {
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });

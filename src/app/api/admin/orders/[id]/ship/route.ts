@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { isShippable } from "@/lib/cod";
 import {
   assignAWB,
   generateLabel,
@@ -31,8 +32,8 @@ export async function POST(
   if (error || !order) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
-  if (order.status !== "paid") {
-    return NextResponse.json({ error: "Order is not paid." }, { status: 400 });
+  if (!isShippable(order.status)) {
+    return NextResponse.json({ error: "Order is not paid or confirmed." }, { status: 400 });
   }
   if (!order.shiprocket_shipment_id) {
     return NextResponse.json(

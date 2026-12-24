@@ -8,6 +8,7 @@ import { inr, displayName } from "@/lib/format";
 import { site } from "@/lib/site";
 import { formatCountdown, useOffer } from "@/context/OfferContext";
 import { promoFreeShipping, SHIPPING_FLAT } from "@/lib/promo";
+import { codAllowed } from "@/lib/cod";
 import { CloseIcon, MinusIcon, PlusIcon, ArrowIcon } from "./icons";
 
 export default function CartDrawer() {
@@ -53,7 +54,7 @@ export default function CartDrawer() {
             <span className="text-gold-soft">Free shipping on every order ✦</span>
             {offer.open && (
               <>
-                {" "}· Extra {offer.discountPct}% off if you order in{" "}
+                {" "}· Extra {offer.discountPct}% off if you pay online in{" "}
                 <span className="tabular-nums text-ink">{formatCountdown(offer.secondsLeft)}</span>
               </>
             )}
@@ -170,7 +171,7 @@ export default function CartDrawer() {
                   <span className="tabular-nums">{inr(subtotal)}</span>
                 </div>
                 <div className="mb-1 flex items-center justify-between text-sm text-gold-soft">
-                  <span>{offer.discountPct}% offer</span>
+                  <span>{offer.discountPct}% offer (pay online)</span>
                   <span className="tabular-nums">−{inr(discount)}</span>
                 </div>
               </>
@@ -194,7 +195,7 @@ export default function CartDrawer() {
               <ArrowIcon className="size-4" />
             </button>
             <p className="mt-3 text-center text-[0.65rem] tracking-wide text-ink-faint">
-              Secure payments via Razorpay · UPI · Cards · Netbanking
+              UPI · Cards · Netbanking{codAllowed(subtotal) && " · Cash on delivery"}
             </p>
           </div>
         )}

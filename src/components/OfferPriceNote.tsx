@@ -20,7 +20,7 @@ export default function OfferPriceNote({ price }: { price: number }) {
         <span className="font-serif text-lg">{inr(offerPrice)}</span> with an extra {offer.discountPct}% off
       </span>
       <span className="text-xs text-ink-dim">
-        if you order in <span className="tabular-nums text-gold-soft">{formatCountdown(offer.secondsLeft)}</span>
+        if you order and pay online in <span className="tabular-nums text-gold-soft">{formatCountdown(offer.secondsLeft)}</span>
       </span>
     </p>
   );

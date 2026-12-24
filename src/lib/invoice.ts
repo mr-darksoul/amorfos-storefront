@@ -7,9 +7,15 @@ function rs(n: number): string {
   return `Rs. ${n.toLocaleString("en-IN")}`;
 }
 
+/** COD is invoiced when confirmed (it travels in the parcel), so delivery never changes it. */
+function invoiceDate(order: Order): Date {
+  const cod = order.payment_method === "cod";
+  return new Date((cod ? order.cod_confirmed_at : order.paid_at) || order.created_at);
+}
+
 /** AMF-YYYYMMDD-XXXXXX — readable, deterministic per order. */
 function invoiceNumber(order: Order): string {
-  const d = new Date(order.paid_at || order.created_at);
+  const d = invoiceDate(order);
   const ymd =
     d.getFullYear().toString() +
     String(d.getMonth() + 1).padStart(2, "0") +
@@ -29,7 +35,7 @@ export function downloadInvoice(order: Order): void {
   const dim: [number, number, number] = [110, 98, 80];
 
   const invNo = invoiceNumber(order);
-  const invDate = new Date(order.paid_at || order.created_at).toLocaleDateString("en-IN", {
+  const invDate = invoiceDate(order).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -58,6 +64,9 @@ export function downloadInvoice(order: Order): void {
     ["Date", invDate],
   ];
   if (order.razorpay_payment_id) meta.push(["Payment ID", order.razorpay_payment_id]);
+  if (order.payment_method === "cod") {
+    meta.push(["Order", order.razorpay_order_id], ["Payment", "Cash on delivery"]);
+  }
   let my = 84;
   doc.setFontSize(9);
   for (const [label, value] of meta) {
@@ -147,7 +156,11 @@ export function downloadInvoice(order: Order): void {
   if (order.discount) totalRow("Offer discount", `- ${rs(order.discount)}`);
   totalRow("Shipping", order.shipping === 0 ? "Free" : rs(order.shipping));
   y += 4;
-  totalRow("Total", rs(order.amount), true);
+  totalRow(
+    order.status === "cod_confirmed" ? "To pay on delivery" : "Total",
+    rs(order.amount),
+    true,
+  );
 
   // ── Footer ────────────────────────────────────────────────────────
   const pageH = doc.internal.pageSize.getHeight();

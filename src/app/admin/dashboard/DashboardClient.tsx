@@ -585,8 +585,9 @@ function MiniStat({ label, value }: { label: string; value: string }) {
 
 function Attention({ ov, k }: { ov: any; k: any }) {
   const items: { label: string; href: string; tone: "warn" | "info" }[] = [];
+  if (ov.cod_to_confirm > 0) items.push({ label: `${ov.cod_to_confirm} COD order${ov.cod_to_confirm === 1 ? "" : "s"} to confirm`, href: "/admin/orders", tone: "warn" });
   if (ov.sync_failed > 0) items.push({ label: `${ov.sync_failed} Shiprocket sync failed`, href: "/admin/orders", tone: "warn" });
-  if (ov.to_ship > 0) items.push({ label: `${ov.to_ship} paid order${ov.to_ship === 1 ? "" : "s"} to ship`, href: "/admin/orders", tone: "warn" });
+  if (ov.to_ship > 0) items.push({ label: `${ov.to_ship} order${ov.to_ship === 1 ? "" : "s"} to ship`, href: "/admin/orders", tone: "warn" });
   if (k.abandoned_checkouts > 0)
     items.push({ label: `${k.abandoned_checkouts} abandoned checkout${k.abandoned_checkouts === 1 ? "" : "s"} (${inr(k.abandoned_value)})`, href: "#abandoned", tone: "info" });
   if (ov.pending_reviews > 0) items.push({ label: `${ov.pending_reviews} review${ov.pending_reviews === 1 ? "" : "s"} to moderate`, href: "/admin/reviews", tone: "info" });
@@ -1173,6 +1174,8 @@ const VISIT_FILTER_LABELS: { key: string; label: string }[] = [
 
 function outcome(v: any): { text: string; tone: "good" | "warm" | "plain" } {
   if (v.ord?.status === "paid") return { text: `Paid ${inr(v.ord.amount)}`, tone: "good" };
+  if (v.ord?.status?.startsWith("cod_")) return { text: `COD order ${inr(v.ord.amount)}`, tone: "good" };
+  if (v.ord?.status === "cancelled") return { text: `COD cancelled ${inr(v.ord.amount)}`, tone: "plain" };
   if (v.ord) return { text: `Checkout ${inr(v.ord.amount)} · unpaid`, tone: "warm" };
   if (v.began_checkout) return { text: "Reached checkout", tone: "warm" };
   if (v.added_to_cart) return { text: `Cart ${inr(v.cart_value)}`, tone: "warm" };

@@ -116,7 +116,8 @@ export async function buildDailyReport(): Promise<{ subject: string; html: strin
 
   // To-dos
   const todos: string[] = [];
-  if (ov.to_ship) todos.push(`${ov.to_ship} paid order${ov.to_ship === 1 ? "" : "s"} waiting to ship`);
+  if (ov.cod_to_confirm) todos.push(`${ov.cod_to_confirm} cash on delivery order${ov.cod_to_confirm === 1 ? "" : "s"} to confirm on WhatsApp`);
+  if (ov.to_ship) todos.push(`${ov.to_ship} order${ov.to_ship === 1 ? "" : "s"} waiting to ship`);
   if (ov.sync_failed) todos.push(`${ov.sync_failed} Shiprocket sync failed`);
   if (ov.pending_reviews) todos.push(`${ov.pending_reviews} review${ov.pending_reviews === 1 ? "" : "s"} to moderate`);
   if (todos.length) {

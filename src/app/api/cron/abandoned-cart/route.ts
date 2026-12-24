@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendAbandonedCartWhatsApp, sendAbandonedCartEmail } from "@/lib/notify";
+import { COD_OPEN_STATUSES } from "@/lib/cod";
 import type { SupabaseOrder } from "@/lib/shiprocket";
 
 export const runtime = "nodejs";
@@ -50,7 +51,18 @@ export async function GET(req: Request) {
   }
 
   let sent = 0;
-  for (const cart of carts as SupabaseOrder[]) {
+  for (const cart of carts as (SupabaseOrder & { created_at: string })[]) {
+    // Skip anyone who has since ordered another way (paid on a retry, or chose
+    // cash on delivery): "you left something behind" would only confuse them.
+    const { data: since } = await supabase
+      .from("orders")
+      .select("id")
+      .eq("customer->>phone", cart.customer.phone ?? "")
+      .in("status", ["paid", ...COD_OPEN_STATUSES])
+      .gte("created_at", cart.created_at)
+      .limit(1);
+    if (since && since.length > 0) continue;
+
     // Claim the row first so an overlapping cron run can't double-message. The
     // status guard ensures a cart that just got paid is never nudged.
     const { data: claimed } = await supabase

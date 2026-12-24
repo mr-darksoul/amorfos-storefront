@@ -55,14 +55,14 @@ Keep changes light/airy. Do not reintroduce a dark theme.
   (`SHIPPING_FLAT` in `lib/promo.ts`) — **except while the limited-time offer is on**.
 - **Limited-time offer (live since 2026-11-28, `lib/promo.ts`, one `enabled` switch):** free
   shipping on every order + **11% off if the order is placed within 11 minutes** of the visitor's
-  first page. The window is real, not decorative: `/api/offer` signs the start time into an
+  first page **and pays online** (COD orders never get it; Manav, 2026-12-24). The window is real, not decorative: `/api/offer` signs the start time into an
   httpOnly `amf_offer` cookie (`lib/offerToken.ts`, 30-day life so an expired window never
   restarts), `api/create-order` re-verifies it (60 s grace) and prices with `discountFor` /
   `shippingFor`. India's CCPA dark-pattern guidelines ban false urgency — never make the timer
   reset. UI: countdown in the Header announcement bar, `OfferPriceNote` under the PDP price, cart
   drawer and checkout totals (`context/OfferContext.tsx`). `orders.discount` (migration 013);
   `amount = subtotal − discount + shipping`; invoice, confirmation email, admin orders and
-  Shiprocket (`sub_total` after discount + `total_discount`) all show it. **Switching it off:**
+  Shiprocket (net `sub_total` only: it subtracts `total_discount` itself, so sending both double-counts) all show it. **Switching it off:**
   `enabled: false` + deploy, AND put Merchant Center's India shipping policy back to ₹79 under ₹999.
 
 ## Stack
@@ -83,6 +83,15 @@ Keep changes light/airy. Do not reintroduce a dark theme.
   winner runs `runPostPaymentWork` (CAPI, stock, review token, email/WhatsApp, Shiprocket).
   Browser details for CAPI are stored on the order at checkout (`orders.client_context`,
   migration 008) so webhook-completed orders still match well in Meta.
+- **Cash on delivery** (`lib/cod.ts`: `enabled`, ₹499–3,000 on cart subtotal; needs migration 014):
+  full COD, no advance or fee. `create-order` with `paymentMethod: "cod"` → `lib/codOrder.ts` saves a
+  `cod_pending` order (reference `COD-XXXXXXXX` in `razorpay_order_id`) and emails the customer and
+  care@. **Nothing ships until it is confirmed** in `/admin/orders` (`api/admin/orders/[id]/cod`),
+  which sets `cod_confirmed` and runs `runPostPaymentWork`. The delivery webhook (or the admin
+  buttons) then moves it to `paid` on delivery, so **COD counts as revenue only once delivered**, or
+  `cancelled` if refused. One open COD order per phone (unique index); none after a refusal.
+  Shiprocket gets `payment_method: COD` with `sub_total` = the exact cash to collect. Browser
+  Purchase tags fire when the order is placed; Meta CAPI fires on confirmation (same event id).
 - **Cart:** React Context + `localStorage` (`context/CartContext.tsx`). No Redux.
 - **Database:** **Supabase** (`lib/supabase.ts`, server-only `SUPABASE_SERVICE_ROLE_KEY`).
   Seven tables: `orders`, `products`, `articles`, `reviews`, `review_tokens`,
@@ -386,7 +395,6 @@ All env vars are set in Vercel production:
 **Remaining gaps:**
 - **~107 of 181 products have no images** — render placeholder glyphs. Add photos
   before promoting widely. (Manav is sourcing photos as of 2026-07-06.)
-- No COD (prepaid Razorpay only).
 - No product search.
 - No social links in the footer (no handles configured yet).
 
